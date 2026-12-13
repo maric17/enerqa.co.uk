@@ -62,17 +62,17 @@ export const DataPortalTeaser = async ({ language = 'en' }: { language?: SiteLan
         <div className={`mx-auto grid grid-cols-1 items-center gap-10 ${dataset ? 'max-w-5xl md:grid-cols-[1fr_1.1fr]' : 'max-w-3xl'}`}>
           <div>
             <Typography variant="h2" id="h09-data-portal" className="home-h2 mb-4 text-[var(--color-ink)]">
-              {t("Explore the Data Portal")}
+              {t("Explore Our Data")}
             </Typography>
             {/* p. 14 H09 narrative, verbatim */}
             <p className="m-0 mb-6 text-[16px] font-light leading-relaxed text-[var(--ink-soft)]">
               {t("Explore open-access datasets through charts and accessible tables. Each view identifies its source, geography, observation period, units and update date. Open a dataset to review the methodology and download data free of charge.")}
             </p>
             <Link
-              href="/data-portal"
+              href="/data-portal/explorer"
               className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-7 py-3 text-[15px] font-bold text-white no-underline shadow-sm transition-colors hover:bg-[var(--ink-soft)]"
             >
-              {t("Explore Related Data")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              {t("Open the Data Explorer")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
 

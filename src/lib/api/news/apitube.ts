@@ -19,17 +19,23 @@ export const API_TUBE_CATEGORIES = {
 } satisfies Record<Exclude<NewsBasketKey, 'all'>, string[]>;
 
 // Use reviewed specialist publishers as well as general reporting within the three-source cap.
+// Client, Dec 2026: live searches on 13 Dec found nothing from theconversation.com, iea.org,
+// unep.org or betakit.com, so those slots now go to specialists that report on the UN, IEA,
+// IPCC and development banks. BBC returned nothing either, but an empty slot takes none of
+// the page; a busy off-topic publisher there would (Ecofin cut business from 6 to 3 of 10).
 export const API_TUBE_TOPIC_SOURCES = {
-  climate: ['theguardian.com', 'bbc.co.uk', 'theconversation.com'],
-  energy: ['theguardian.com', 'transportandenergy.com', 'iea.org'],
-  environment: ['theguardian.com', 'news.mongabay.com', 'unep.org'],
-  business: ['theguardian.com', 'bbc.co.uk', 'betakit.com'],
+  climate: ['theguardian.com', 'bbc.co.uk', 'carbonbrief.org'],
+  energy: ['theguardian.com', 'transportandenergy.com', 'pv-magazine.com'],
+  environment: ['theguardian.com', 'news.mongabay.com', 'downtoearth.org.in'],
+  business: ['theguardian.com', 'bbc.co.uk', 'esgnews.com'],
 } satisfies Record<Exclude<NewsBasketKey, 'all'>, string[]>;
+// The client's organisations are named too, so their news comes in (Dec 2026). COP3* becomes a
+// title-substring match (apiTubeQuery), covering COP31, COP32 and so on. Screening is unchanged.
 export const API_TUBE_TOPIC_QUERIES = {
-  climate: 'climate OR emissions OR "greenhouse gases" OR "net zero" OR carbon OR decarbonisation',
-  energy: 'solar OR electricity OR hydrogen OR renewable OR battery OR wind OR nuclear OR grid',
-  environment: 'biodiversity OR pollution OR deforestation OR conservation OR wildlife OR recycling OR "circular economy"',
-  business: '"sustainable finance" OR "climate finance" OR "green bond" OR ESG OR "carbon credit" OR "corporate sustainability"',
+  climate: 'climate OR emissions OR "greenhouse gases" OR "net zero" OR carbon OR decarbonisation OR IPCC OR UNFCCC OR "UN climate" OR COP3*',
+  energy: 'solar OR electricity OR hydrogen OR renewable OR battery OR wind OR nuclear OR grid OR IEA OR IRENA OR "International Energy Agency"',
+  environment: 'biodiversity OR pollution OR deforestation OR conservation OR wildlife OR recycling OR "circular economy" OR UNEP OR "UN Environment"',
+  business: '"sustainable finance" OR "climate finance" OR "green bond" OR ESG OR "carbon credit" OR "corporate sustainability" OR "World Bank" OR "development bank" OR AIIB OR EBRD OR AfDB',
 } satisfies Record<Exclude<NewsBasketKey, 'all'>, string>;
 
 /** APITube rejects wildcards; its explicit title substring predicate supports our sector stems. */
@@ -89,8 +95,11 @@ export async function fetchApiTubeQuery(query: string, revalidate = NEWS_REFRESH
     return fail('apitube', 'unavailable', 'The sector publisher group needs review.');
   }
   const end = new Date();
+  // A search costs one point at any page size. The homepage topic searches take APITube's maximum
+  // of 50 so a busy tab, a missed run or a new publisher's past week is not cut off at ten.
+  const perPage = options.basket ? '50' : stockHeadlineSearch ? '15' : '10';
   const params = new URLSearchParams({ 'source.domain': sources.join(','),
-    'language.code': languages.slice(0, 3).join(','), per_page: stockHeadlineSearch ? '15' : '10', 'sort.by': 'published_at', 'sort.order': 'desc',
+    'language.code': languages.slice(0, 3).join(','), per_page: perPage, 'sort.by': 'published_at', 'sort.order': 'desc',
     // Boolean title search has a 31-day maximum, even on paid plans.
     // Pin both ends: waiting for a rate-limit slot must not widen a 31-day query.
     'published_at.start': new Date(end.getTime() - Math.min(options.days ?? 7, stockHeadlineSearch ? 3 : 31) * 86400000).toISOString(),

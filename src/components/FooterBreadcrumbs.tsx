@@ -22,7 +22,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/project-development': 'Project Development and Lifecycle Support',
   '/knowledge-hub': 'Knowledge Hub',
   '/knowledge-hub/global-intelligence': 'Global Intelligence',
-  '/data-portal': 'Data Portal',
   '/data-portal/explorer': 'Enerqa Data Explorer',
   '/data-portal/sources': 'Sources and Methodology',
   '/tools': 'Tools',
@@ -42,12 +41,15 @@ const PAGE_TITLES: Record<string, string> = {
 const PARENTS: Record<string, string> = {
   '/project-development': '/domains-and-industries',
   '/knowledge-hub/global-intelligence': '/knowledge-hub',
-  '/data-portal/sources': '/data-portal',
-  '/data-portal/explorer': '/data-portal',
+  // The Data Portal overview is hidden (client, Dec 2026); the explorer is the data section's parent.
+  '/data-portal/sources': '/data-portal/explorer',
   '/about/careers': '/about',
 };
 
-const crumbFor = (href: string): Crumb => ({ label: PAGE_TITLES[href], href });
+// As a parent link a page goes by its menu name; as the current page, by its full title.
+const PARENT_LABELS: Record<string, string> = { '/data-portal/explorer': 'Data Explorer' };
+
+const crumbFor = (href: string): Crumb => ({ label: PARENT_LABELS[href] ?? PAGE_TITLES[href], href });
 
 /**
  * The trail for a URL: Home, the parent section, then the current page.
@@ -80,7 +82,7 @@ export function breadcrumbTrail(pathname: string | null): Crumb[] | null {
     if (section === 'knowledge-hub' && sub && !slug) return [home, crumbFor('/knowledge-hub')];
     if (section === 'tools' && sub && !slug) return [home, crumbFor('/tools')];
     if (section === 'data-portal' && (sub === 'datasets' || sub === 'dashboards') && slug) {
-      return [home, crumbFor('/data-portal')];
+      return [home, crumbFor('/data-portal/explorer')];
     }
   }
 

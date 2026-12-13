@@ -38,16 +38,19 @@ describe('breadcrumbTrail', () => {
       'Knowledge Hub',
       'Global Intelligence',
     ])
-    expect(breadcrumbTrail('/data-portal/sources')?.[1]).toEqual({ label: 'Data Portal', href: '/data-portal' })
-    // The explorer has no in-page trail; its footer must still identify the real page and parent.
+    // The Data Portal overview is hidden (client, Dec 2026); the explorer is the data section's parent.
+    expect(breadcrumbTrail('/data-portal/sources')?.[1]).toEqual({ label: 'Data Explorer', href: '/data-portal/explorer' })
+    // The explorer has no in-page trail; its footer must still identify the real page.
     expect(breadcrumbTrail('/data-portal/explorer')).toEqual([
-      { label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }, { label: 'Enerqa Data Explorer' },
+      { label: 'Home', href: '/' }, { label: 'Enerqa Data Explorer' },
     ])
+    // The hidden overview redirects, so it gets no trail of its own.
+    expect(breadcrumbTrail('/data-portal')).toBeNull()
   })
 
   it('links detail templates to their real section page only', () => {
-    expect(hrefs('/data-portal/datasets/global-co2-emissions')).toEqual(['/', '/data-portal'])
-    expect(hrefs('/data-portal/dashboards/any-dashboard')).toEqual(['/', '/data-portal'])
+    expect(hrefs('/data-portal/datasets/global-co2-emissions')).toEqual(['/', '/data-portal/explorer'])
+    expect(hrefs('/data-portal/dashboards/any-dashboard')).toEqual(['/', '/data-portal/explorer'])
     expect(hrefs('/tools/esg-readiness')).toEqual(['/', '/tools'])
     expect(hrefs('/knowledge-hub/some-publication')).toEqual(['/', '/knowledge-hub'])
   })

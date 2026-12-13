@@ -15,7 +15,7 @@ export async function OccurrencesContent({ language = 'en', searchParams }: { se
   const query = new URLSearchParams({ country });
   const result = await loadOccurrenceExtract(query);
   return <Container className="pt-36 pb-20 space-y-6">
-    <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }]} current={t("Published biodiversity occurrence records")} />
+    <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Explorer', href: '/data-portal/explorer' }]} current={t("Published biodiversity occurrence records")} />
     <h1 className="text-3xl font-bold">{t("Published biodiversity occurrence records")}</h1>
     <p>{OCCURRENCE_INTERPRETATION}</p>
     <form method="GET"><label>{t("Country code")} <input name="country" defaultValue={country} pattern="[A-Z]{2}" maxLength={2} required className="border p-2" /></label><button className="border p-2">{t("Apply filter")}</button></form>

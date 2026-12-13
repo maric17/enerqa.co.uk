@@ -4,7 +4,7 @@ import Link from '@/components/ui/SiteLink'
 import { Hero } from '@/components/home/Hero'
 import { FirstFoldFeeds } from '@/components/home/FirstFoldFeeds'
 import { MajorMarkets } from '@/components/home/MajorMarkets'
-import { LifecycleAndIndustries } from '@/components/home/LifecycleAndIndustries'
+import { Industries, Lifecycle } from '@/components/home/LifecycleAndIndustries'
 import { DataPortalTeaser } from '@/components/home/DataPortalTeaser'
 import { KnowledgeTeaser } from '@/components/home/KnowledgeTeaser'
 import { TransitionPriorities } from '@/components/home/TransitionPriorities'
@@ -24,10 +24,10 @@ import { PAGE_NEWS_PROVIDERS } from '@/lib/api/news/policy'
  * H01 Project Development for a Sustainable Future  -> Hero
  * H02 Ask Explore Discover                          -> Hero (search + chips)
  * H03 Global News                                   -> FirstFoldFeeds
- * H04 Major Markets                                 -> MajorMarkets
+ * H04 Major Markets                                 -> MajorMarkets (inside H06)
  * H05 Explore Our Domains                           -> TransitionPriorities
- * H06 Project Development and Lifecycle Support     -> LifecycleAndIndustries
- * H07 Industries We Work In                         -> LifecycleAndIndustries
+ * H06 Project Development and Lifecycle Support     -> Lifecycle
+ * H07 Industries We Work In                         -> Industries
  * H08 Publications                            -> KnowledgeTeaser
  * H09 Explore the Data Portal                       -> DataPortalTeaser
  * H10 Enerqa Tools                                  -> Tools
@@ -35,7 +35,10 @@ import { PAGE_NEWS_PROVIDERS } from '@/lib/api/news/policy'
  * H12 Stay Informed / H13 Discuss Your Project      -> ContactCTA (H12 first)
  *
  * October 18 direction replaces the compact first fold with a full-screen
- * editorial hero. H03 has four domain slides; H04 is a separate section below.
+ * editorial hero. H03 has four domain slides.
+ *
+ * Client, December 2026: H06 moves up to the second section, and H04 becomes
+ * a small column on its right with its cards stacked. H07 stays after H05.
  *
  * No per-section fade-in: eight identical entrance animations added motion
  * without meaning, and the page reads calmer without them.
@@ -58,9 +61,9 @@ export async function HomeContent({ language = 'en' }: { language?: SiteLanguage
         <p>{t('News via')} <bdi>{PAGE_NEWS_PROVIDERS.map(provider => PROVIDERS[provider].name).join(', ')}</bdi>. <Link href="/data-portal/sources">{t('Sources and rights')}</Link>{language === 'ar' && <> · {t('English headlines')}</>}</p>
       </Container>
 
-      <MajorMarkets language={language} />
+      <Lifecycle language={language} aside={<MajorMarkets language={language} />} />
       <TransitionPriorities language={language} />
-      <LifecycleAndIndustries language={language} />
+      <Industries language={language} />
       <Suspense fallback={<div aria-hidden="true" className="min-h-[560px] bg-[var(--color-dark)]" />}>
         <KnowledgeTeaser language={language} />
       </Suspense>

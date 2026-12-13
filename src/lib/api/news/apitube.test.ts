@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fetchFromProvider, providerKey } from '../core/fetch';
 import { ok } from '../core/types';
-import { API_TUBE_TOPIC_SOURCES, apiTubeQuery, fetchApiTubeBasket, fetchApiTubeQuery, mapApiTubeResults, rejectApiTubeBody } from './apitube';
+import { API_TUBE_TOPIC_QUERIES, API_TUBE_TOPIC_SOURCES, apiTubeQuery, fetchApiTubeBasket, fetchApiTubeQuery, mapApiTubeResults, rejectApiTubeBody } from './apitube';
 import { hasApiTubeApproval, screenApiTubeItem } from './apitubeScreening';
 import { STOCK_MARKET_QUERIES } from './markets';
 import { INDUSTRY_FEEDS } from '../../feeds/contextual';
+import { isAllowedDomain } from './types';
 
 vi.mock('../core/fetch', () => ({ fetchFromProvider: vi.fn(), providerKey: vi.fn() }));
 const raw = (over = {}) => ({ id: 123, title: 'Solar power replaces coal generation', description: 'Renewable electricity expands.',
@@ -31,7 +32,7 @@ it('keeps the key in a header and respects APITube source, language, category an
   expect(params.get('language.code')).toBe('en,ar,fr');
   expect(params.get('category.id')).toBeNull();
   expect(params.get('source.domain')?.split(',')).toEqual(API_TUBE_TOPIC_SOURCES.energy);
-  expect(params.get('per_page')).toBe('10');
+  expect(params.get('per_page')).toBe('50');
   expect(Date.now() - Date.parse(params.get('published_at.start')!)).toBeLessThan(31 * 86400000 + 1000);
   expect(Date.parse(params.get('published_at.end')!) - Date.parse(params.get('published_at.start')!)).toBe(31 * 86400000);
   expect(params.get('fl')).not.toMatch(/body|summary/);
@@ -55,6 +56,23 @@ it.each(['climate', 'energy', 'environment', 'business'] as const)('discovers re
   expect(Date.parse(params.get('published_at.end')!) - Date.parse(params.get('published_at.start')!)).toBe(7 * 86400000);
   expect(params.get('sort.by')).toBe('published_at');
   expect(params.get('sort.order')).toBe('desc');
+});
+
+// APITube charges one point per search whatever the page size, so the four homepage topic searches
+// ask for its maximum of 50. Energy already fills 10 between two runs (13 Dec 2026), and a missed run
+// or a newly added publisher's past week would otherwise be cut off at 10.
+it.each(['climate', 'energy', 'environment', 'business'] as const)('asks for the full page of 50 on the %s topic search', async basket => {
+  await fetchApiTubeBasket(basket, true);
+  expect(new URL(vi.mocked(fetchFromProvider).mock.calls[0][1]).searchParams.get('per_page')).toBe('50');
+});
+
+it('keeps industry and stock searches at their smaller pages', async () => {
+  const industry = Object.values(INDUSTRY_FEEDS).find(feed => feed.newsSources)!;
+  await fetchApiTubeQuery(industry.newsDiscoveryQuery, 3600, true);
+  await fetchApiTubeQuery(STOCK_MARKET_QUERIES[0], 3600, true, ['en'], { days: 7 });
+  await fetchApiTubeQuery(STOCK_MARKET_QUERIES[1], 3600, true, ['en'], { days: 7 });
+  const pages = vi.mocked(fetchFromProvider).mock.calls.map(call => new URL(call[1]).searchParams.get('per_page'));
+  expect(pages).toEqual(['10', '15', '10']);
 });
 
 it.each(Object.entries(INDUSTRY_FEEDS).filter(([, feed]) => feed.newsSources))('uses the reviewed publisher group for %s', async (_slug, feed) => {
@@ -165,3 +183,30 @@ it('handles missing credentials, malformed replies and exhausted quotas without 
   expect(rejectApiTubeBody({ errors: [{ code: 'ER0176', message: 'secret' }] })?.reason).toBe('rate_limited');
   expect(JSON.stringify(rejectApiTubeBody({ errors: [{ message: 'secret' }] }))).not.toContain('secret');
 });
+
+// Client, Dec 2026: more UN, international-organisation and development-bank news on the homepage.
+// Live check on 13 Dec 2026: iea.org, unep.org, theconversation.com and betakit.com returned nothing
+// for these searches, while the specialists below returned stories that pass screening.
+it('spends every topic search slot on approved publishers that APITube collects', () => {
+  for (const sources of Object.values(API_TUBE_TOPIC_SOURCES)) {
+    expect(sources.length).toBeLessThanOrEqual(3);
+    for (const domain of sources) {
+      expect(isAllowedDomain(domain)).toBe(true);
+      expect(['iea.org', 'unep.org', 'theconversation.com', 'betakit.com']).not.toContain(domain);
+    }
+  }
+  expect(API_TUBE_TOPIC_SOURCES.climate).toContain('carbonbrief.org');
+  expect(API_TUBE_TOPIC_SOURCES.energy).toContain('pv-magazine.com');
+  expect(API_TUBE_TOPIC_SOURCES.environment).toContain('downtoearth.org.in');
+  expect(API_TUBE_TOPIC_SOURCES.business).toContain('esgnews.com');
+});
+
+it('names the client\'s organisations in the topic searches, without dropping the topic words', () => {
+  expect(API_TUBE_TOPIC_QUERIES.climate).toMatch(/^climate OR emissions .* OR IPCC OR UNFCCC/);
+  expect(API_TUBE_TOPIC_QUERIES.energy).toMatch(/^solar OR electricity .* OR IEA OR IRENA/);
+  expect(API_TUBE_TOPIC_QUERIES.environment).toMatch(/^biodiversity OR pollution .* OR UNEP/);
+  expect(API_TUBE_TOPIC_QUERIES.business).toMatch(/^"sustainable finance" .* OR "World Bank" OR "development bank"/);
+  // COP3* becomes APITube's supported title-substring predicate, so COP31, COP32... all match.
+  expect(apiTubeQuery(API_TUBE_TOPIC_QUERIES.climate)).toContain('title.pattern:"COP3"');
+});
+

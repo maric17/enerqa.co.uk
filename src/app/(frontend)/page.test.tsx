@@ -11,7 +11,11 @@ vi.mock('@/components/home/Hero', () => ({ Hero: ({ children }: { children: Reac
 vi.mock('@/components/home/KnowledgeTeaser', () => ({ KnowledgeTeaser: () => <div data-testid="knowledge-teaser" /> }))
 vi.mock('@/components/home/MajorMarkets', () => ({ MajorMarkets: () => <div data-testid="major-markets" /> }))
 vi.mock('@/components/home/FirstFoldFeeds', () => ({ FirstFoldFeeds: () => <div data-testid="first-fold-feeds" /> }))
-vi.mock('@/components/home/LifecycleAndIndustries', () => ({ LifecycleAndIndustries: () => <div data-testid="lifecycle-industries" /> }))
+// Lifecycle renders the Markets column it is given, so the test can see where Markets ends up.
+vi.mock('@/components/home/LifecycleAndIndustries', () => ({
+  Lifecycle: ({ aside }: { aside: React.ReactNode }) => <div data-testid="lifecycle">{aside}</div>,
+  Industries: () => <div data-testid="industries" />,
+}))
 vi.mock('@/components/home/DataPortalTeaser', () => ({ DataPortalTeaser: () => <div data-testid="data-portal-teaser" /> }))
 vi.mock('@/components/home/TransitionPriorities', () => ({ TransitionPriorities: () => <div data-testid="transition-priorities" /> }))
 vi.mock('@/components/home/Tools', () => ({ Tools: () => <div data-testid="tools" /> }))
@@ -28,7 +32,8 @@ describe('HomePage', () => {
     expect(screen.getByTestId('knowledge-teaser')).toBeInTheDocument()
     expect(screen.getByTestId('first-fold-feeds')).toBeInTheDocument()
     expect(screen.getByTestId('major-markets')).toBeInTheDocument()
-    expect(screen.getByTestId('lifecycle-industries')).toBeInTheDocument()
+    expect(screen.getByTestId('lifecycle')).toBeInTheDocument()
+    expect(screen.getByTestId('industries')).toBeInTheDocument()
     expect(screen.getByTestId('data-portal-teaser')).toBeInTheDocument()
     expect(screen.getByTestId('transition-priorities')).toBeInTheDocument()
     expect(screen.getByTestId('tools')).toBeInTheDocument()
@@ -36,23 +41,30 @@ describe('HomePage', () => {
     expect(screen.getByTestId('contact-cta')).toBeInTheDocument()
   })
 
-  // The latest direction keeps domain news inside the full-screen hero and
-  // places the separate market section immediately after it.
-  it('renders the segments in the spec order', async () => {
+  // Client, Dec 2026: Project Development and Lifecycle Support moves up to
+  // the second section, with Major Markets as a small column beside it.
+  // Industries stays where it was, after the domains.
+  it('renders the segments in the client order', async () => {
     const { container } = render(await HomePage())
     const order = [...container.querySelectorAll('[data-testid]')].map((el) => el.getAttribute('data-testid'))
     expect(order).toEqual([
       'hero', // H01 + H02
       'first-fold-feeds', // H03
-      'major-markets', // H04
+      'lifecycle', // H06
+      'major-markets', // H04, inside H06's section
       'transition-priorities', // H05
-      'lifecycle-industries', // H06 + H07
+      'industries', // H07
       'knowledge-teaser', // H08
       'data-portal-teaser', // H09
       'tools', // H10
       'about-enerqa', // H11
       'contact-cta', // H12 + H13
     ])
+  })
+
+  it('puts Major Markets in the lifecycle section, not in a section of its own', async () => {
+    render(await HomePage())
+    expect(screen.getByTestId('lifecycle')).toContainElement(screen.getByTestId('major-markets'))
   })
 
   // Handoff p. 229: "No Projects, Experience, Case Studies, history counters or

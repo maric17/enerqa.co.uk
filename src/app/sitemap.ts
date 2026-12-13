@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/domains-and-industries',
     '/project-development',
     '/about',
-    '/data-portal',
+    '/data-portal/explorer',
     '/data-portal/sources',
     '/tools',
     '/knowledge-hub',

@@ -37,13 +37,12 @@ export const SITE_INDEX: IndexEntry[] = [
     excerpt: 'Explore original Enerqa analysis alongside open-access news, research and official updates from around the world.',
   },
   {
-    title: 'Data Portal',
-    url: '/data-portal',
+    // Replaces the hidden Data Portal overview (client, Dec 2026). Excerpt is the explorer's own intro.
+    title: 'Data Explorer',
+    url: '/data-portal/explorer',
     group: 'data',
     category: 'Overview',
-    // p. 160 D01
-    excerpt:
-      'Explore open-access data relevant to climate, energy, environment, nature, circularity, business and finance. Search datasets supplied through free APIs, compare trends through charts and tables, and download the available data free of charge.',
+    excerpt: 'Visualize global trends and download open-source observations.',
   },
   {
     title: 'Sources and Methodology',

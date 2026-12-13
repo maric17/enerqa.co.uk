@@ -27,6 +27,14 @@ describe('news thumbnails', () => {
     await waitFor(() => expect(article()).toHaveClass('opacity-100'));
   });
 
+  // Client, Dec 2026: market cards sit in a narrow column, so phones must not fetch full-width images.
+  it('requests small market images for the narrow Major Markets column', () => {
+    const { container } = render(<NewsThumbnail imageUrl={imageUrl} variant="market" />);
+    // Only the local fallback goes through Next's resizer (remote images are unoptimized),
+    // so its `sizes` decides which width the browser downloads.
+    expect(container.querySelector('[data-news-thumbnail]')).toHaveAttribute('sizes', '96px');
+  });
+
   it('provides a decorative fallback for a story with no image', () => {
     const { container } = render(<NewsThumbnail />);
     const img = container.querySelector('img')!;
