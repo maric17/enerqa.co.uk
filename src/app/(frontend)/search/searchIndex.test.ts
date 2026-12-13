@@ -196,6 +196,13 @@ describe('index hygiene (L904, L906)', () => {
     expect(SITE_INDEX.map((e) => e.url)).not.toContain('/data-portal/datasets');
   });
 
+  // Client, Dec 2026: the overview is hidden and the explorer takes its place.
+  it('lists the Data Explorer instead of the hidden Data Portal overview', () => {
+    const urls = SITE_INDEX.map((e) => e.url);
+    expect(urls).not.toContain('/data-portal');
+    expect(SITE_INDEX.find((e) => e.url === '/data-portal/explorer')?.title).toBe('Data Explorer');
+  });
+
   it('indexes the canonical lifecycle page', () => {
     expect(SITE_INDEX.map((e) => e.url)).toContain('/project-development');
   });

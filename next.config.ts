@@ -113,6 +113,12 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // --- Client, Dec 2026: the Data Portal overview is hidden; the explorer replaces it ---
+      // Temporary (307), so browsers and search engines don't cache it and the page can return.
+      // Exact paths only: sources, datasets and dashboards under /data-portal stay live.
+      { source: '/data-portal', destination: '/data-portal/explorer', permanent: false },
+      { source: '/ar/data-portal', destination: '/ar/data-portal/explorer', permanent: false },
+
       // --- Retired /services tree -> domains (p. 228) ---
       {
         source: '/services/climate-change',

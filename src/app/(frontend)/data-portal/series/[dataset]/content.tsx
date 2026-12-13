@@ -26,7 +26,7 @@ export async function ConnectorDatasetContent({ language = 'en', params, searchP
   const selection = readSelection(query);
   const result = await DATASETS[dataset].handler(query);
   return <Container className="pt-36 pb-20 space-y-8">
-    <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }, { label: 'Sources and Methodology', href: '/data-portal/sources' }]} current={t(DATASETS[dataset].title)} />
+    <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Explorer', href: '/data-portal/explorer' }, { label: 'Sources and Methodology', href: '/data-portal/sources' }]} current={t(DATASETS[dataset].title)} />
     <h1 className="text-3xl font-bold">{t(DATASETS[dataset].title)}</h1>
     {dataset === 'air-quality' && <form method="GET" className="flex flex-wrap gap-4">
       {/* Station selection is explicit; an arbitrary location is never presented as approved. */}

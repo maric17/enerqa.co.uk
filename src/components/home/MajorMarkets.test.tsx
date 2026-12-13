@@ -57,6 +57,15 @@ describe('separate Major Markets commentary', () => {
     expect(screen.getAllByText(/Feed checked/)).toHaveLength(2);
   });
 
+  // Client, Dec 2026: the cards must be "much smaller" to fit a small column,
+  // so the summary paragraph goes; the headline links to the full story.
+  it('shows compact cards without the summary paragraph', async () => {
+    vi.mocked(fetchNews).mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([item('new', 'Nasdaq stocks rise')]));
+    render(await MarketsCommentary());
+    expect(screen.getByRole('link', { name: /Nasdaq stocks rise/ })).toBeInTheDocument();
+    expect(screen.queryByText('A short licensed market report.')).toBeNull();
+  });
+
   it('keeps the commentary when it also happens to be the only finance-domain story', async () => {
     vi.mocked(fetchNews).mockResolvedValueOnce(result([item('bond', 'London stocks rally')])).mockResolvedValueOnce(result([], false));
     render(await MarketsCommentary());

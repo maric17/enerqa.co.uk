@@ -60,7 +60,7 @@ export async function DatasetDetailContent({ language = 'en', params, searchPara
     { '@context': 'https://schema.org', '@type': 'Dataset', name: dataset.title, description: dataset.description, url: canonical, license: dataset.licenceUrl },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.enerqa.co.uk/' },
-      { '@type': 'ListItem', position: 2, name: 'Data Portal', item: 'https://www.enerqa.co.uk/data-portal' },
+      { '@type': 'ListItem', position: 2, name: 'Data Explorer', item: 'https://www.enerqa.co.uk/data-portal/explorer' },
       { '@type': 'ListItem', position: 3, name: dataset.title, item: canonical },
     ] },
   ];
@@ -68,7 +68,7 @@ export async function DatasetDetailContent({ language = 'en', params, searchPara
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
     <section className="bg-[var(--color-dark)] text-white pt-40 pb-16">
       <Container className="space-y-6">
-        <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }]} current={t(dataset.title)} className="text-sm" />
+        <Breadcrumbs parents={[{ label: 'Home', href: '/' }, { label: 'Data Explorer', href: '/data-portal/explorer' }]} current={t(dataset.title)} className="text-sm" />
         <h1 className="text-4xl md:text-5xl font-bold max-w-4xl">{t(dataset.title)}</h1>
         <h2 className="text-2xl font-bold">{t("Dataset Summary")}</h2>
         <p className="text-lg leading-relaxed max-w-4xl">{dataset.description && t(dataset.description)}</p>
@@ -107,7 +107,7 @@ export async function DatasetDetailContent({ language = 'en', params, searchPara
           {dataset.domains?.map(d => typeof d === 'object' && d.slug && <Link key={`domain-${d.id}`} href={`/domains/${d.slug}`} className="underline">{t(d.title)}</Link>)}
           {dataset.industries?.map(i => typeof i === 'object' && i.slug && <Link key={`industry-${i.id}`} href={`/industries/${i.slug}`} className="underline">{t(i.title)}</Link>)}
           {dataset.relatedDatasets?.map(d => typeof d === 'object' && d.status === 'verified_open' && <Link key={`data-${d.id}`} href={`/data-portal/datasets/${d.slug}`} className="underline">{t(d.title)}</Link>)}
-          <Link href="/data-portal" className="underline">{t("Explore the Data Portal")}</Link>
+          <Link href="/data-portal/explorer" className="underline">{t("Open the Data Explorer")}</Link>
         </nav>
       </section>
     </Container>

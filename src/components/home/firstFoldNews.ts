@@ -1,6 +1,7 @@
 import { isStockMarketNews } from '@/lib/api/news/markets';
 import type { NewsBasketKey, NewsItem } from '@/lib/api/news/types';
 import { applyGate, byNewest, getBasket, matchesBasket, NEWS_BASKETS, newsImageUrl } from '@/lib/api/news/types';
+import { priorityFirst } from '@/lib/api/news/priority';
 
 /**
  * Pure helpers behind H03 Global News and H04 Major Markets (p. 13).
@@ -189,8 +190,9 @@ export function selectHeroStories(pool: NewsItem[]): (NewsItem | null)[] {
   // A publisher's climate stories must not consume its energy or finance slots.
   const eligible = applyGate([...pool].sort(byNewest), { maxPerPublisher: Infinity });
   return HERO_CATEGORIES.map(category => {
-    const matches = eligible.filter(item => matchesBasket(item, getBasket(category.key)));
-    // A story may lead two relevant domains; freshness takes priority over variety.
+    // Client, Dec 2026: UN, international-organisation, development-bank and research
+    // stories lead (priority.ts). A story may lead two relevant domains.
+    const matches = priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(category.key))));
     return matches[0] ?? null;
   });
 }
@@ -200,7 +202,7 @@ export function selectHeroStoryGroups(pool: NewsItem[], limit = 3): NewsItem[][]
   const leads = selectHeroStories(pool);
   const eligible = applyGate([...pool].sort(byNewest), { maxPerPublisher: Infinity });
   return HERO_CATEGORIES.map((category, index) => {
-    const matches = eligible.filter(item => matchesBasket(item, getBasket(category.key)));
+    const matches = priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(category.key))));
     const lead = leads[index];
     return (lead ? [lead, ...matches.filter(item => item.id !== lead.id)] : matches).slice(0, limit);
   });

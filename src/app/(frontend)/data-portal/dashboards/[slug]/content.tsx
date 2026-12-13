@@ -59,7 +59,7 @@ export async function DashboardDetailContent({ language = 'en', params }: { para
         <Container>
           <div className="max-w-4xl mx-auto flex flex-col gap-6">
             <Breadcrumbs
-              parents={[{ label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }]}
+              parents={[{ label: 'Home', href: '/' }, { label: 'Data Explorer', href: '/data-portal/explorer' }]}
               current={dashboard.title}
               className="text-[11px] md:text-xs font-bold uppercase tracking-[0.1em] text-gray-600 mb-2"
             />

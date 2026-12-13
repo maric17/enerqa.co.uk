@@ -45,9 +45,10 @@ const FOOTER_GROUPS: { title: string; links: { label: string; href: string }[] }
     ],
   },
   {
-    title: 'Data Portal',
+    // The Data Portal overview is hidden (client, Dec 2026); the explorer leads the group.
+    title: 'Data Explorer',
     links: [
-      { label: 'Overview', href: '/data-portal' },
+      { label: 'Data Explorer', href: '/data-portal/explorer' },
       { label: 'Sources and Methodology', href: '/data-portal/sources' },
     ],
   },

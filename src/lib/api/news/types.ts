@@ -276,6 +276,14 @@ export const SOURCE_ALLOWLIST = [
   'agronigeria.ng',
   'news.mongabay.com',
   'logisticsnews.ph',
+  // Client, Dec 2026 (UN, international-organisation and development-bank news first).
+  // Reviewed 13 Dec 2026: APITube collects them, sample articles passed the anonymous
+  // access check, and live topic searches returned on-topic stories. Each article still
+  // needs its own verified-open check.
+  'carbonbrief.org',
+  'pv-magazine.com',
+  'downtoearth.org.in',
+  'esgnews.com',
 ];
 
 /** Hostname of a URL, lower-cased and without "www.". Empty string if unparseable. */

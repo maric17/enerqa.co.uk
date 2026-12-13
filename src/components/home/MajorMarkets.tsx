@@ -4,7 +4,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { isNewsItemStale, NEWS_DELAY_HOURS, PAGE_NEWS_PROVIDERS, sourcesFailedFor } from '@/lib/api/news';
 import { getHomeNews, getMarketCommentary } from './homeNews';
 import { buildMarketView, formatDateTimeUtc, selectHeroStoryGroups, toCard } from './firstFoldNews';
-import { Container } from '../ui/Container';
 import { NewsThumbnail } from './NewsThumbnail';
 import { getMarketArticleImages } from './marketArticleImages';
 import { normaliseUrl } from '@/lib/api/news/types';
@@ -31,7 +30,6 @@ export async function MarketsCommentary() {
         <div className="market-commentary-copy">
           <p className="market-commentary-meta"><span>{card.publisher}</span>{card.publishedAt && card.dateLabel && <time dateTime={card.publishedAt}>{card.dateLabel}</time>}</p>
           <h3><a href={card.url} target="_blank" rel="noopener noreferrer" data-market-card>{card.title}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (opens the original article in a new tab)</span></a></h3>
-          {card.teaser && <p className="market-commentary-teaser">{card.teaser}</p>}
           <p className="market-commentary-retrieved">
             Via {item.providerLabel}.{' '}
             {item.provider === 'newsdata' && `${item.providerLabel} delayed ${NEWS_DELAY_HOURS}h+. `}
@@ -46,10 +44,14 @@ export async function MarketsCommentary() {
   </div>;
 }
 
+/**
+ * Client, December 2026: a small column beside H06 (Project Development and
+ * Lifecycle Support), with its two cards stacked and much smaller. It is
+ * tangential to that section, so it is an <aside>, without its own container.
+ */
 export function MajorMarkets({ language = 'en' }: { language?: SiteLanguage } = {}) {
   const t = (text: string) => siteText(language, text);
-  return <section id="major-markets" className="home-markets" aria-labelledby="h04-major-markets">
-    <Container>
+  return <aside id="major-markets" className="home-markets" aria-labelledby="h04-major-markets">
       <header className="home-markets-heading">
         <p className="home-markets-eyebrow">{t("Markets & perspective")}</p>
         <h2 id="h04-major-markets">{t("Major Markets")}</h2>
@@ -57,6 +59,5 @@ export function MajorMarkets({ language = 'en' }: { language?: SiteLanguage } = 
       </header>
       <Suspense fallback={<div className="market-commentary-empty" role="status">{t("Loading market commentary…")}</div>}><MarketsCommentary /></Suspense>
       <p className="home-markets-panel-footer"><a href="https://www.tradingview.com/markets/stocks-global-market/news/" target="_blank" rel="noopener noreferrer">{t('View more')} <ArrowUpRight aria-hidden="true" /><span className="sr-only"> stock-market news (opens in a new tab)</span></a></p>
-    </Container>
-  </section>;
+  </aside>;
 }

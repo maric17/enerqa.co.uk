@@ -5,7 +5,7 @@ import React, { Suspense, useState, useEffect, useRef, useCallback } from 'react
 import Link from '@/components/ui/SiteLink';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Search, Menu, X, ChevronDown } from 'lucide-react';
+import { Search, Menu, X } from 'lucide-react';
 import { useLanguage } from './LanguageProvider';
 import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 import { arabicPilotPath, pilotHref } from '@/lib/i18n/pilot';
@@ -17,7 +17,6 @@ const SITE_INDEX = [
   // p. 6: the lifecycle page sits beside the domains, so it is a quick link too.
   { title:'Project Development and Lifecycle Support', url:'/project-development' },
   { title:'Knowledge Hub', url:'/knowledge-hub' },
-  { title:'Data Portal', url:'/data-portal' },
   { title:'Data Explorer', url:'/data-portal/explorer' },
   { title:'Tools', url:'/tools' },
   { title:'About', url:'/about' },
@@ -61,7 +60,7 @@ const ABOUT_LINKS = [
   { href: '/about#connect', en: 'Connect with Enerqa', ar: 'تواصل مع إنيرقا' },
 ];
 
-type MegaMenuId = 'domains' | 'about' | 'data-portal';
+type MegaMenuId = 'domains' | 'about';
 
 // How long a hover-opened panel waits before closing once the mouse leaves.
 // It lets the pointer cross the gap between the trigger and the panel, which
@@ -402,18 +401,8 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
               </div>
             </div>
             <div className="nav-item">{navLink('/knowledge-hub', 'Knowledge Hub', 'مركز المعرفة')}</div>
-            {/* Keep the overview link and give the submenu its own keyboard-accessible toggle. */}
-            <div className={`nav-item nav-item-data-portal ${activeMegaMenu === 'data-portal' ? 'mega-open' : ''}`} {...megaItemProps('data-portal')}>
-              {navLink('/data-portal', 'Data Portal', 'بوابة البيانات')}
-              <button {...megaTriggerProps('data-portal')} className="data-portal-toggle" aria-label={t("Data Portal submenu")}>
-                <ChevronDown size={14} aria-hidden="true" />
-              </button>
-              <div id="mega-menu-data-portal" className="mega data-portal-submenu" onClick={closeOnLinkClick(closeMega)}>
-                <ul aria-label={t("Data Portal")}>
-                  <li><Link href="/data-portal/explorer" aria-current={pathname === '/data-portal/explorer' ? 'page' : undefined}>{t("Data Explorer")}</Link></li>
-                </ul>
-              </div>
-            </div>
+            {/* Client, Dec 2026: the Data Portal overview is hidden, so the explorer is the data section's only entry. */}
+            <div className="nav-item">{navLink('/data-portal/explorer', 'Data Explorer', 'مستكشف البيانات')}</div>
             <div className="nav-item">{navLink('/tools', 'Tools', 'الأدوات')}</div>
             <div className={`nav-item ${activeMegaMenu === 'about' ? 'mega-open' : ''}`} {...megaItemProps('about')}>
               <button
@@ -570,13 +559,8 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
           </div>
         </details>
         <Link href={hrefFor('/knowledge-hub')} className={pathname.startsWith('/knowledge-hub') ? 'active' : ''}>{t("Knowledge Hub")}</Link>
-        <details className="mn-group" open={pathname.startsWith('/data-portal') || undefined}>
-          <summary>{t("Data Portal")}</summary>
-          <div className="mn-sub">
-            <Link href="/data-portal" aria-current={pathname === '/data-portal' ? 'page' : undefined}>{t("Overview")}</Link>
-            <Link href="/data-portal/explorer" className={pathname === '/data-portal/explorer' ? 'active' : ''} aria-current={pathname === '/data-portal/explorer' ? 'page' : undefined}>{t("Data Explorer")}</Link>
-          </div>
-        </details>
+        {/* One destination left, so a plain link like Knowledge Hub instead of a group. */}
+        <Link href="/data-portal/explorer" className={pathname === '/data-portal/explorer' ? 'active' : ''} aria-current={pathname === '/data-portal/explorer' ? 'page' : undefined}>{t("Data Explorer")}</Link>
         <Link href="/tools" className={pathname.startsWith('/tools') ? 'active' : ''}>{t("Tools")}</Link>
         {/* p. 7 "the same groups": About is a group on desktop, so it is one here. */}
         <details className="mn-group" open={pathname.startsWith('/about') || undefined}>

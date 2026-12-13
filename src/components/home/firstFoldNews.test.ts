@@ -5,6 +5,7 @@ import {
   buildMarketView,
   formatDateTimeUtc,
   NEWS_FILTERS,
+  selectHeroStoryGroups,
   shortTeaser,
   STORIES_PER_VIEW,
   toCard,
@@ -169,3 +170,27 @@ describe('buildMarketView', () => {
     expect(buildMarketView([item('debt', 'Data centre debt rises'), item('nature', 'Forest biodiversity loss slows')], [])).toEqual([]);
   });
 });
+
+// Client, Dec 2026: stories from or about the UN, international organisations,
+// development banks and new research go first in each homepage tab. Nothing is
+// removed: ordinary topic news still fills the rest of the tab.
+describe('homepage tabs put the client\'s priority stories first', () => {
+  const climateTab = (pool: NewsItem[]) => selectHeroStoryGroups(pool)[0].map((story) => story.title);
+
+  it('leads with an IPCC story even when general climate news is newer', () => {
+    const pool = [
+      item('general', 'Climate change drives record heat in Spain', { publishedAt: hoursAgo(1) }),
+      item('ipcc', 'IPCC warns climate change is accelerating', { publishedAt: hoursAgo(6) }),
+    ];
+    expect(climateTab(pool)).toEqual(['IPCC warns climate change is accelerating', 'Climate change drives record heat in Spain']);
+  });
+
+  it('keeps newest-first order when no priority story is available', () => {
+    const pool = [
+      item('older', 'Climate change hits farmers', { publishedAt: hoursAgo(6) }),
+      item('newer', 'Climate change drives record heat in Spain', { publishedAt: hoursAgo(1) }),
+    ];
+    expect(climateTab(pool)).toEqual(['Climate change drives record heat in Spain', 'Climate change hits farmers']);
+  });
+});
+

@@ -45,7 +45,7 @@ describe('Header navigation (p. 7)', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' })
     const items = nav.querySelectorAll(':scope > .nav-item > a, :scope > .nav-item > button')
     const labels = Array.from(items).map((el) => el.querySelector('.en')?.textContent).filter(Boolean)
-    expect(labels).toEqual(['Home', 'Domains and Industries', 'Knowledge Hub', 'Data Portal', 'Tools', 'About'])
+    expect(labels).toEqual(['Home', 'Domains and Industries', 'Knowledge Hub', 'Data Explorer', 'Tools', 'About'])
   })
 
   it('puts no heading before the page H1 (the Featured card used an <h5>)', () => {
@@ -53,21 +53,21 @@ describe('Header navigation (p. 7)', () => {
     expect(container.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull()
   })
 
-  it('keeps the Data Portal link and opens an Explorer submenu with keyboard support', () => {
+  // Client, Dec 2026: "Data Portal" becomes "Data Explorer" and the overview page is hidden.
+  it('links Data Explorer straight to the explorer, with no submenu', () => {
     renderHeader()
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: /Data Portal/ })).toHaveAttribute('href', '/data-portal')
-    const toggle = within(nav).getByRole('button', { name: 'Data Portal submenu' })
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    const explorer = within(document.getElementById('mega-menu-data-portal')!).getByRole('link', { name: 'Data Explorer' })
-    expect(explorer).toHaveAttribute('href', '/data-portal/explorer')
-    explorer.focus()
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(document.activeElement).toBe(toggle)
+    expect(within(nav).getByRole('link', { name: /Data Explorer/ })).toHaveAttribute('href', '/data-portal/explorer')
+    // A submenu holding only the page the link already opens is redundant.
+    expect(within(nav).queryByRole('button', { name: /Data Portal submenu/ })).toBeNull()
     const mobile = document.getElementById('mobile-nav')!
     expect(mobile.querySelector('a[href="/data-portal/explorer"]')).toHaveTextContent('Data Explorer')
+  })
+
+  it('never links to the hidden Data Portal overview, on desktop or mobile', () => {
+    const { container } = renderHeader()
+    expect(container.querySelector('a[href="/data-portal"]')).toBeNull()
+    expect(screen.queryByText('Data Portal')).toBeNull()
   })
 
   it('toggles the mega menu by click and pins a hover-opened menu instead of closing it', () => {
@@ -111,7 +111,7 @@ describe('Header navigation (p. 7)', () => {
     renderHeader()
     const mobile = document.getElementById('mobile-nav') as HTMLElement
     const groups = Array.from(mobile.querySelectorAll('details > summary')).map((s) => s.textContent)
-    expect(groups).toEqual(['Domains and Industries', 'Data Portal', 'About'])
+    expect(groups).toEqual(['Domains and Industries', 'About'])
   })
 
   it('returns focus to the menu button when the mobile menu closes', () => {

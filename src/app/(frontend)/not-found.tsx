@@ -15,7 +15,7 @@ import { Container } from '@/components/ui/Container';
 const SECTIONS = [
   { prefix: '/knowledge-hub/global-intelligence', label: 'Global Intelligence', href: '/knowledge-hub/global-intelligence' },
   { prefix: '/knowledge-hub', label: 'Knowledge Hub', href: '/knowledge-hub' },
-  { prefix: '/data-portal', label: 'Data Portal', href: '/data-portal' },
+  { prefix: '/data-portal', label: 'Data Explorer', href: '/data-portal/explorer' },
   { prefix: '/tools', label: 'Tools', href: '/tools' },
   { prefix: '/about', label: 'About', href: '/about' },
   { prefix: '/domains-and-industries', label: 'Domains and Industries', href: '/domains-and-industries' },

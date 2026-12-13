@@ -507,15 +507,6 @@ header.site.scrolled .langswitch :is(button, a):hover {
 .mega a { font-size: 14px; font-weight: 500; color: var(--ink-soft); transition: color .2s; }
 .mega a:hover { color: var(--ink); }
 
-/* The link opens the portal; the adjacent toggle opens its compact submenu. */
-.nav-item-data-portal > a { padding-right: 32px; }
-.nav-item-data-portal > .data-portal-toggle {
-  position: absolute; right: 0; top: 0; bottom: 0;
-  display: flex; align-items: center; padding: 8px;
-}
-.data-portal-submenu { width: 210px; display: block; padding: 16px; }
-.data-portal-submenu a { display: block; padding: 8px; }
-
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .icon-btn {
   width: 36px; height: 36px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center;
@@ -3193,36 +3184,33 @@ body[data-lang="ar"] .deliv li { padding-inline-start: 0; padding-inline-end: 20
   .industry-hero .home-hero-teaser { display: none; }
 }
 
-/* H04 presents market articles below the homepage hero. */
-.home-markets { padding-block: clamp(36px, 5vw, 72px); background: var(--paper-alt); color: var(--ink); }
-.home-markets-heading { max-width: 760px; margin-bottom: 28px; }
-.home-markets-eyebrow { margin: 0 0 10px; color: var(--green-deep); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.home-markets-heading h2 { margin: 0 0 12px; font-size: clamp(30px, 3vw, 42px); font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
-.home-markets-heading > p:last-child { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+/* H04 Major Markets: a small column beside the lifecycle section (client, Dec 2026).
+   Cards are stacked and compact: a 96px thumbnail beside publisher, date and headline. */
+.home-markets { color: var(--ink); }
+.home-markets-heading { margin-bottom: 16px; }
+.home-markets-eyebrow { margin: 0 0 8px; color: var(--green-deep); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.home-markets-heading h2 { margin: 0 0 8px; font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+.home-markets-heading > p:last-child { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
 .home-markets-panel-footer { margin: 12px 0 0; color: var(--ink-soft); font-size: 12px; }
 .home-markets-panel-footer > a { display: inline-flex; align-items: center; gap: 4px; color: var(--green-deep); text-decoration: underline; text-underline-offset: 3px; }
 .home-markets-panel-footer svg { width: 14px; height: 14px; }
-.market-commentary-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; }
-.market-commentary-story { min-width: 0; overflow: hidden; border: 1px solid #dbe4eb; border-radius: 16px; background: #fff; }
-.market-commentary-copy { padding: clamp(16px, 2.5vw, 24px); overflow-wrap: anywhere; }
-.market-commentary-story .market-commentary-thumbnail { width: 100%; height: auto; aspect-ratio: 2.25; max-height: 240px; border-radius: 0; }
-.market-commentary-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+.market-commentary-stories { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.market-commentary-story { display: flex; align-items: flex-start; gap: 12px; min-width: 0; overflow: hidden; padding: 12px; border: 1px solid #dbe4eb; border-radius: 12px; background: #fff; }
+.market-commentary-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.market-commentary-story .market-commentary-thumbnail { width: 96px; height: 96px; border-radius: 8px; }
+.market-commentary-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 6px; font-size: 11px; line-height: 1.4; color: var(--ink-soft); }
 .market-commentary-meta > span { color: var(--green-deep); font-weight: 650; }
-.market-commentary-story h3 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.35; letter-spacing: -.015em; }
+.market-commentary-story h3 { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.35; letter-spacing: -.01em; }
 .market-commentary-story h3 a { color: var(--ink); text-decoration: none; }
 .market-commentary-story h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.market-commentary-story h3 svg { display: inline; width: 14px; height: 14px; margin-inline-start: 6px; }
-.market-commentary-teaser { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
-.market-commentary-retrieved { margin: 10px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.5; }
+.market-commentary-story h3 svg { display: inline; width: 12px; height: 12px; margin-inline-start: 4px; }
+.market-commentary-retrieved { margin: 6px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.4; }
 .market-commentary-empty { display: flex; flex-direction: column; justify-content: center; min-height: 112px; color: var(--ink-soft); }
-@media (max-width: 767px) {
-  .home-markets-heading { margin-bottom: 24px; }
-  .home-markets-heading > p:last-child { font-size: 14px; }
+/* Beside the ring (xl), a divider separates the column from the lifecycle. */
+@media (min-width: 1280px) {
+  .home-markets { padding-inline-start: 32px; border-inline-start: 1px solid #dbe4eb; }
 }
-@media (max-width: 599px) {
-  .market-commentary-story h3 { font-size: 16px; }
-}
-@media (min-width: 1024px) {
-  .home-markets-heading { max-width: 1000px; }
-  .market-commentary-teaser { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Very narrow phones: a smaller thumbnail leaves the headline room. */
+@media (max-width: 399px) {
+  .market-commentary-story .market-commentary-thumbnail { width: 72px; height: 72px; }
 }

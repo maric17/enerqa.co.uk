@@ -78,7 +78,7 @@ export async function DataPortalSourcesContent({ language = 'en' }: { language?:
         <Container>
           <div className="max-w-4xl mx-auto flex flex-col gap-6">
             <Breadcrumbs
-              parents={[{ label: 'Home', href: '/' }, { label: 'Data Portal', href: '/data-portal' }]}
+              parents={[{ label: 'Home', href: '/' }, { label: 'Data Explorer', href: '/data-portal/explorer' }]}
               current={t("Sources and Methodology")}
               className="text-[11px] md:text-xs font-bold uppercase tracking-[0.1em] text-white/80 mb-2"
             />

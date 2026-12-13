@@ -27,6 +27,10 @@ import { ProjectLifecycle } from '../shared/ProjectLifecycle';
  * H06 Project Development and Lifecycle Support + H07 Industries We Work In
  * (handoff p. 14). Both were missing from the homepage entirely.
  *
+ * Client, Dec 2026: H06 moves up to the second section with Major Markets as a
+ * small column beside it, while H07 stays after the domains. So they are two
+ * components, and H06 takes that column as `aside`.
+ *
  * H06 also closes the last of the six inbound links p. 145 requires to the
  * canonical lifecycle page - the homepage was the only one still missing it.
  *
@@ -58,39 +62,48 @@ const INDUSTRIES: { name: string; slug: string; Icon: LucideIcon }[] = [
   { name: 'Healthcare, Education & Institutional Estates', slug: 'healthcare-education-institutional-estates', Icon: Hospital },
 ];
 
-export const LifecycleAndIndustries = ({ language = 'en' }: { language?: SiteLanguage } = {}) => {
+export const Lifecycle = ({ language = 'en', aside }: { language?: SiteLanguage; aside: React.ReactNode }) => {
   const t = (text: string) => siteText(language, text);
   return (
-  <>
-    {/* ---------- H06 Project Development and Lifecycle Support ---------- */}
-    <section className="bg-[var(--color-paper-alt)] py-16 text-[var(--color-ink)] lg:py-24">
+    /* Tighter vertical padding than before (py-16/24) so the moved-up section stays compact. */
+    <section className="bg-[var(--color-paper-alt)] py-12 text-[var(--color-ink)] lg:py-16">
       <Container>
-        {/* lg: text above the ring. xl: side by side (the ring needs 720px). */}
-        <div className="grid items-center gap-10 xl:grid-cols-[440px_1fr]">
-          <div className="max-w-2xl">
-            <Typography variant="h2" className="home-h2 mb-5 text-[var(--color-ink)]">
-              {t("Project Development and Lifecycle Support")}
-            </Typography>
-            <p className="mb-6 text-[17px] font-light leading-relaxed text-[var(--color-ink-soft)]">
-              {t("Ideas become practical projects when the opportunity is clearly defined, tested and structured. Concept development, feasibility studies, business and financial modelling, finance preparation and implementation support connect each stage. Clients can engage Enerqa at any point in the lifecycle.")}
-            </p>
-            {/* Inline, not flex, with the last word and the arrow held
-                together: on phones the label wraps as "... Development /
-                Approach ->" instead of stranding the arrow. */}
-            <Link
-              href="/project-development"
-              className="font-semibold text-[var(--color-primary-deep)] no-underline transition-colors hover:text-[var(--color-ink)]"
-            >
-              {language === 'ar' ? t('Explore Our Project Development Approach') : <>Explore Our Project Development{' '}<span className="whitespace-nowrap">Approach</span></>}{' '}
-              <ArrowRight aria-hidden="true" className="inline h-5 w-5 align-[-4px] rtl:rotate-180" />
-            </Link>
+        {/* The text sits above the 720px ring at the same size, which leaves
+            ~430px beside it at xl (1200px content) for the column. Below xl
+            the column moves under the lifecycle. */}
+        <div className="grid gap-10 xl:grid-cols-[720px_minmax(0,1fr)] xl:gap-12">
+          {/* Left column: heading and copy above the ring. */}
+          <div>
+            <div className="mb-8 max-w-2xl">
+              <Typography variant="h2" className="home-h2 mb-5 text-[var(--color-ink)]">
+                {t("Project Development and Lifecycle Support")}
+              </Typography>
+              <p className="mb-6 text-[17px] font-light leading-relaxed text-[var(--color-ink-soft)]">
+                {t("Ideas become practical projects when the opportunity is clearly defined, tested and structured. Concept development, feasibility studies, business and financial modelling, finance preparation and implementation support connect each stage. Clients can engage Enerqa at any point in the lifecycle.")}
+              </p>
+              {/* Inline, not flex, with the last word and the arrow held
+                  together: on phones the label wraps as "... Development /
+                  Approach ->" instead of stranding the arrow. */}
+              <Link
+                href="/project-development"
+                className="font-semibold text-[var(--color-primary-deep)] no-underline transition-colors hover:text-[var(--color-ink)]"
+              >
+                {language === 'ar' ? t('Explore Our Project Development Approach') : <>Explore Our Project Development{' '}<span className="whitespace-nowrap">Approach</span></>}{' '}
+                <ArrowRight aria-hidden="true" className="inline h-5 w-5 align-[-4px] rtl:rotate-180" />
+              </Link>
+            </div>
+            <ProjectLifecycle language={language} />
           </div>
-          <ProjectLifecycle language={language} />
+          {aside}
         </div>
       </Container>
     </section>
+  );
+};
 
-    {/* ---------- H07 Industries We Work In ---------- */}
+export const Industries = ({ language = 'en' }: { language?: SiteLanguage } = {}) => {
+  const t = (text: string) => siteText(language, text);
+  return (
     <section className="bg-[var(--paper)] py-16 lg:py-24">
       <Container>
         <div className="mb-10 grid items-start gap-x-16 gap-y-4 lg:grid-cols-2">
@@ -132,6 +145,5 @@ export const LifecycleAndIndustries = ({ language = 'en' }: { language?: SiteLan
         </ul>
       </Container>
     </section>
-  </>
-);
+  );
 };
