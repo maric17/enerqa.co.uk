@@ -392,8 +392,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'mining-natural-resources': {
-    newsDiscoveryQuery: '(mining OR minerals) AND (climate OR energy OR environment OR water OR deforestation)',
-    newsSources: ['news.mongabay.com', 'theguardian.com', 'downtoearth.org.in'],
+    newsDiscoveryQuery: '(mining OR mine OR minerals) AND (climate OR energy OR environment OR water OR deforestation)',
+    newsSources: ['news.mongabay.com', 'mining.com', 'theguardian.com'],
     newsSectorRules: [{ subjects: ['mining', 'mine', 'minerals', 'mineral extraction', 'rare earth', 'copper', 'coal mine'],
       contexts: ['environment*', 'biodiversity', 'water', 'deforest*', 'pollut*', 'rehabilitation', 'emission', 'carbon', 'energy transition', 'energy security', 'sustainability'] }],
     pdfPage: 120,
@@ -403,7 +403,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
       ['sustainable mining', 'mine rehabilitation', 'mining biodiversity'],
       ['mining emissions', 'responsible minerals', 'mine water'],
     ],
-    relatedNewsTerms: ['mining', 'copper mine', 'coal mine', 'coal project', 'mineral extraction', 'rare earth', 'mine closure'],
+    // "mine" alone: MINING.COM headlines such as "Ero Copper halts Brazil mine after water overflows".
+    relatedNewsTerms: ['mining', 'mine', 'copper mine', 'coal mine', 'coal project', 'mineral extraction', 'rare earth', 'mine closure'],
     researchThemes: [
       'mining environmental social impacts biodiversity rehabilitation closure',
       'mine water pollution energy emissions responsible sourcing',
@@ -411,7 +412,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'tourism-hospitality-destinations': {
     newsDiscoveryQuery: '(tourism OR hotel OR hospitality) AND (climate OR energy OR sustainability OR environment OR turtle)',
-    newsSources: ['theguardian.com', 'news.mongabay.com', 'downtoearth.org.in'],
+    newsSources: ['traveltomorrow.com', 'travelpress.com', 'etc-corporate.org'],
     pdfPage: 126,
     // p. 126: "Specialist feeds for I11R: eea_rss, gbif_literature."
     specialistFeeds: ['eea_rss', 'gbif_literature'],
@@ -426,8 +427,9 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'technology-telecoms-data-infrastructure': {
-    newsDiscoveryQuery: '("data centre" OR datacenter OR telecom OR ITU) AND (energy OR water OR emissions OR carbon)',
-    newsSources: ['theguardian.com', 'pv-magazine.com', 'esgnews.com'],
+    // APITube's phrase search also matches plurals ("data centers"); most coverage uses US spelling.
+    newsDiscoveryQuery: '("data centre" OR "data center" OR telecom*) AND (energy OR water OR emissions OR power)',
+    newsSources: ['canarymedia.com', 'datacenterfrontier.com', 'circleofblue.org'],
     newsSectorRules: [{ subjects: ['data centre', 'data center', 'datacenter', 'telecom*', 'digital infrastructure', 'AI infrastructure'],
       contexts: ['energy', 'water', 'emission', 'carbon', 'power', 'cooling', 'renewab*', 'environment*'] }],
     pdfPage: 132,

@@ -23,3 +23,16 @@ it.each(cases)('requires a main sector subject and concrete context for %s', (sl
   expect(newsIndustries({ title, summary })).toContain(slug);
   expect(newsIndustries({ title: unrelatedTitle, summary: unrelatedSummary })).not.toContain(slug);
 });
+
+// Real MINING.COM headlines that said "mine" but not "mining" (15 Dec 2026). Mining's sector rule
+// still needs an environmental context (water, environment, pollution...), so a pronoun "mine" does not.
+it.each([
+  'Ero Copper halts Brazil mine after water overflows',
+  "Alaska judge upholds US Environmental Protection Agency's Pebble mine veto",
+])('labels single-mine environmental news as mining: %s', title => {
+  expect(newsIndustries({ title, summary: null })).toContain('mining-natural-resources');
+});
+
+it('does not label a pronoun "mine" as mining', () => {
+  expect(newsIndustries({ title: 'Minister says the climate decision is mine to make', summary: null })).not.toContain('mining-natural-resources');
+});
