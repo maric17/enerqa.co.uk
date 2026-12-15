@@ -102,7 +102,6 @@ it.each([
   ['agriculture-food-aquaculture', ['FAO']],
   ['transport-logistics-mobility', ['IMO', 'ICAO']],
   ['government-regulators-public-institutions', ['UNFCCC', '"UN climate"', 'COP3*']],
-  ['technology-telecoms-data-infrastructure', ['ITU']],
   ['energy-utilities', ['IEA', 'IRENA']],
   ['oil-gas-petrochemicals', ['IEA']],
   ['water-waste-circular-economy', ['UNEP']],
@@ -111,6 +110,25 @@ it.each([
   for (const agency of agencies) expect(query).toContain(agency);
   // Agencies sit with the sector words, so they still need a climate or energy word in the headline.
   expect(query).toMatch(/\) AND \(/);
+});
+
+// Publisher research, 15 Dec 2026: APITube does not collect most sector trade titles (Skift,
+// DatacenterDynamics, Mining Weekly...). These were collected, opened without a paywall and gave
+// usable stories over 31 days with the live job's settings: tourism 0 -> 3, telecoms 0 -> 3, mining 0 -> 1.
+it.each([
+  ['tourism-hospitality-destinations', ['traveltomorrow.com', 'travelpress.com', 'etc-corporate.org']],
+  ['technology-telecoms-data-infrastructure', ['canarymedia.com', 'datacenterfrontier.com', 'circleofblue.org']],
+  ['mining-natural-resources', ['news.mongabay.com', 'mining.com', 'theguardian.com']],
+] as const)('searches the researched sector publishers for %s', (slug, sources) => {
+  expect(INDUSTRY_FEEDS[slug].newsSources).toEqual(sources);
+  expect(sources.every(isAllowedDomain)).toBe(true);
+});
+
+it('finds US-spelled data center and single-mine headlines', () => {
+  // APITube's phrase search also matches plurals ("data centers").
+  expect(INDUSTRY_FEEDS['technology-telecoms-data-infrastructure'].newsDiscoveryQuery).toContain('"data center"');
+  expect(INDUSTRY_FEEDS['technology-telecoms-data-infrastructure'].newsDiscoveryQuery).toContain('"data centre"');
+  expect(INDUSTRY_FEEDS['mining-natural-resources'].newsDiscoveryQuery).toMatch(/\bmine\b/);
 });
 
 it('never searches for the bare word WHO, which APITube would match as "who"', () => {

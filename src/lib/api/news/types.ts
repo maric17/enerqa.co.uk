@@ -284,6 +284,17 @@ export const SOURCE_ALLOWLIST = [
   'pv-magazine.com',
   'downtoearth.org.in',
   'esgnews.com',
+  // Sector publishers for thin industry pages (user approved 15 Dec 2026). APITube collects
+  // them, sample articles passed the anonymous access check, and 31-day searches with the
+  // live job's settings returned usable sector stories. Most trade titles (Skift,
+  // DatacenterDynamics, Mining Weekly, Becker's...) are not in APITube at all.
+  'traveltomorrow.com', // sustainable-travel news; owned by Buscardini Communications, a Brussels agency
+  'travelpress.com', // Canadian travel-trade news
+  'etc-corporate.org', // European Travel Commission (Europe's national tourism boards)
+  'canarymedia.com', // nonprofit clean-energy newsroom
+  'datacenterfrontier.com', // data-centre trade news
+  'circleofblue.org', // nonprofit water and energy journalism
+  'mining.com', // mining trade news
 ];
 
 /** Hostname of a URL, lower-cased and without "www.". Empty string if unparseable. */
