@@ -82,6 +82,41 @@ it.each(Object.entries(INDUSTRY_FEEDS).filter(([, feed]) => feed.newsSources))('
   expect(feed.newsSources!.length).toBeLessThanOrEqual(3);
 });
 
+// Client, Dec 2026: "the same should also go for each industries updates". On 15 Dec 2026 APITube had
+// nothing recent from bbc.co.uk (and theguardian.com since 23 Nov) and never indexed betakit.com or
+// reuters.com, so most industry searches returned nothing at all.
+it.each(Object.entries(INDUSTRY_FEEDS))('gives %s its own reviewed publishers that APITube still delivers', (_slug, feed) => {
+  const sources = feed.newsSources ?? [];
+  expect(sources.length).toBeGreaterThan(0);
+  expect(sources.length).toBeLessThanOrEqual(3);
+  expect(sources.every(isAllowedDomain)).toBe(true);
+  for (const missing of ['bbc.co.uk', 'betakit.com', 'reuters.com', 'theconversation.com']) expect(sources).not.toContain(missing);
+  // The Guardian may return; at least two other publishers keep the search useful meanwhile.
+  expect(sources.filter(domain => domain !== 'theguardian.com').length).toBeGreaterThanOrEqual(2);
+});
+
+// Only where they fit in the 100-character search limit (discovery.test.ts). Tourism needs none:
+// "UN Tourism" already contains "tourism". UNIDO, UN-Habitat and WHO stories still lead their
+// pages through priority.ts when another search brings them in.
+it.each([
+  ['agriculture-food-aquaculture', ['FAO']],
+  ['transport-logistics-mobility', ['IMO', 'ICAO']],
+  ['government-regulators-public-institutions', ['UNFCCC', '"UN climate"', 'COP3*']],
+  ['technology-telecoms-data-infrastructure', ['ITU']],
+  ['energy-utilities', ['IEA', 'IRENA']],
+  ['oil-gas-petrochemicals', ['IEA']],
+  ['water-waste-circular-economy', ['UNEP']],
+] as const)('names the UN agencies of %s in its sector search', (slug, agencies) => {
+  const query = INDUSTRY_FEEDS[slug].newsDiscoveryQuery;
+  for (const agency of agencies) expect(query).toContain(agency);
+  // Agencies sit with the sector words, so they still need a climate or energy word in the headline.
+  expect(query).toMatch(/\) AND \(/);
+});
+
+it('never searches for the bare word WHO, which APITube would match as "who"', () => {
+  expect(INDUSTRY_FEEDS['healthcare-education-institutional-estates'].newsDiscoveryQuery).not.toMatch(/\bWHO\b/);
+});
+
 it('records exact sector assignments and rejects altered assignment evidence', () => {
   const [item] = mapApiTubeResults([raw({ title: 'Hospital signs renewable energy supply deal', description: 'Renewable electricity supplies the medical center.' })], new Date().toISOString());
   const saved = screenApiTubeItem(item);

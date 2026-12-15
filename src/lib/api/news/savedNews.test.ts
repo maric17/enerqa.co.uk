@@ -145,6 +145,32 @@ describe('database-backed news reads', () => {
     }
   });
 
+  // Client, Dec 2026: "the same should also go for each industries updates" (priority.ts).
+  it('puts a recent UN or development-bank story first on an industry page, ahead of newer news', async () => {
+    // Published 1, 2 and 3 hours ago, so their own order is fixed.
+    const newer = ['in Wales', 'in Scotland', 'in Kenya'].map((place, index) => ({ ...article(place.slice(3).toLowerCase()),
+      title: `Water pollution threatens river wildlife ${place}`, matchedQueries: ['broad-topic'],
+      publishedAt: new Date(Date.now() - (index + 1) * 3600000).toISOString() }));
+    const worldBank = { ...article('world-bank'), title: 'World Bank funds clean-up of water pollution to protect river wildlife',
+      publishedAt: new Date(Date.now() - 2 * 86400000).toISOString(), matchedQueries: ['broad-topic'] };
+    vi.mocked(readNewsStore).mockResolvedValue({ items: [...newer, worldBank], state: {}, available: true });
+    const feed = INDUSTRY_FEEDS['water-waste-circular-economy'];
+    const { items } = await fetchNewsForKeywords(newsPhrases(feed), 3, { baskets: feed.newsBaskets });
+    // Nothing else is reordered: the newest ordinary stories follow in date order.
+    expect(items.map(item => item.id)).toEqual([worldBank.id, newer[0].id, newer[1].id]);
+  });
+
+  it.each([
+    'COP31: Key outcomes agreed at the UN climate talks in Antalya',
+    'After COP31 failure, UN climate chief calls for overhaul of climate diplomacy',
+  ])('shows UN climate summit news on the government and regulators page: %s', async title => {
+    const saved = { ...article('cop31'), title, matchedQueries: [] };
+    vi.mocked(readNewsStore).mockResolvedValue({ items: [saved], state: {}, available: true });
+    const feed = INDUSTRY_FEEDS['government-regulators-public-institutions'];
+    expect((await fetchNewsForKeywords(newsPhrases(feed), 3, { baskets: feed.newsBaskets, contextRules: feed.newsContextRules,
+      sectorRules: feed.newsSectorRules })).items).toEqual([expect.objectContaining({ id: saved.id })]);
+  });
+
   it('does not mistake the name Steele for steel manufacturing', async () => {
     const saved = { ...article('politics'), title: 'Climate policy divides political parties',
       summary: 'Senator Jordan Steele-Johns discussed the policy.' };

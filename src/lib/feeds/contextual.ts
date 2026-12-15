@@ -185,16 +185,26 @@ export const DOMAIN_FEEDS: Record<string, DomainFeed> = {
 };
 
 export type IndustryFeed = ContextualFeed & {
-  /** Scheduled discovery requires both the sector and a sustainability topic. */
+  /**
+   * Scheduled discovery requires both the sector and a sustainability topic. Client, Dec 2026
+   * ("the same should also go for each industries updates"): each sector's UN agencies sit with
+   * its sector words, so their news still needs a climate or energy word in the headline.
+   */
   newsDiscoveryQuery: string;
-  /** Reviewed publisher group; APITube accepts at most three source domains per request. */
+  /**
+   * Reviewed publisher group; APITube accepts at most three source domains per request.
+   * 15 Dec 2026: APITube had nothing recent from bbc.co.uk (theguardian.com since 23 Nov) and
+   * never indexed betakit.com or reuters.com, so most industry searches returned nothing. The
+   * Guardian stays in case it returns; the other slots use approved specialists that it delivers.
+   */
   newsSources?: string[];
 };
 
 export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   'government-regulators-public-institutions': {
     pdfPage: 66,
-    newsDiscoveryQuery: '(government OR regulation) AND (climate OR energy OR emissions)',
+    newsDiscoveryQuery: '(government OR regulation OR UNFCCC OR "UN climate" OR COP3*) AND (climate OR energy OR emissions)',
+    newsSources: ['theguardian.com', 'carbonbrief.org', 'downtoearth.org.in'],
     // p. 66: "Specialist feeds for I01R: reliefweb."
     specialistFeeds: ['reliefweb'],
     newsContextRules: [{
@@ -209,6 +219,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     relatedNewsTerms: [
       'climate regulation', 'climate legislation', 'climate report', 'emissions rules',
       'pollution rules', 'clean car rules', 'energy bill', 'energy regulator', 'climate funding',
+      // UN climate summits are government and regulator news (client, Dec 2026).
+      'climate talks', 'climate summit', 'UN climate', 'climate diplomacy', 'COP3*',
     ],
     researchThemes: [
       'national climate policy MRV public institutions',
@@ -217,7 +229,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'financial-institutions-investors-development-finance': {
     newsDiscoveryQuery: '(bank OR investor OR finance) AND (climate OR energy OR ESG)',
-    newsSources: ['myjoyonline.com', 'theguardian.com', 'bbc.co.uk'],
+    newsSources: ['myjoyonline.com', 'theguardian.com', 'esgnews.com'],
     newsSectorRules: [{ subjects: ['bank', 'CBG', 'investor', 'finance', 'bond', 'financial', 'investment'],
       contexts: ['climate finance', 'green bond', 'sustainable finance', 'adaptation finance', 'green investment',
         'climate investment', 'transition finance', 'green credit', 'nature-based solutions', 'sustainable investment', 'ESG risk'] }],
@@ -238,7 +250,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'energy-utilities': {
-    newsDiscoveryQuery: '(utilities OR electricity OR solar) AND (energy OR climate OR emissions)',
+    newsDiscoveryQuery: '(utilities OR electricity OR solar OR IEA OR IRENA) AND (energy OR climate OR emissions)',
+    newsSources: ['theguardian.com', 'pv-magazine.com', 'transportandenergy.com'],
     pdfPage: 78,
     // p. 78: "Specialist feeds for I03R: eia_rss, osti."
     specialistFeeds: ['eia_rss', 'osti'],
@@ -256,7 +269,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'oil-gas-petrochemicals': {
-    newsDiscoveryQuery: '(oil OR gas OR petrochemical) AND (energy OR climate OR emissions)',
+    newsDiscoveryQuery: '(oil OR gas OR petrochemical OR IEA) AND (energy OR climate OR emissions)',
+    newsSources: ['theguardian.com', 'carbonbrief.org', 'esgnews.com'],
     pdfPage: 84,
     // p. 84: "Specialist feeds for I04R: eia_rss, osti, sec_edgar."
     specialistFeeds: ['eia_rss', 'osti', 'sec_edgar'],
@@ -273,6 +287,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   'industry-manufacturing-materials': {
     // Cover manufacturing word forms, electricity costs and industrial contamination.
     newsDiscoveryQuery: '(manufactur* OR cement OR steel* OR factory) AND (ener* OR electric* OR emiss* OR toxic OR enviro*)',
+    newsSources: ['theguardian.com', 'pv-magazine.com', 'esgnews.com'],
     pdfPage: 90,
     // p. 90: "Specialist feeds for I05R: osti, eea_rss."
     specialistFeeds: ['osti', 'eea_rss'],
@@ -292,7 +307,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'infrastructure-real-estate-industrial-zones': {
     newsDiscoveryQuery: '(building OR infrastructure OR concrete) AND (energy OR climate OR emissions OR carbon)',
-    newsSources: ['betakit.com', 'theguardian.com', 'bbc.co.uk'],
+    newsSources: ['theguardian.com', 'esgnews.com', 'downtoearth.org.in'],
     newsSectorRules: [{ subjects: ['building', 'infrastructure', 'concrete', 'construction', 'retrofit', 'heat pump', 'housing', 'homes', 'district heating'],
       contexts: ['energy efficiency', 'retrofit', 'emission', 'carbon', 'recycl*', 'climate resilience', 'heat pump', 'district heating'],
       exclude: ['AI factory', 'film review', 'novel'] }],
@@ -314,8 +329,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'transport-logistics-mobility': {
-    newsDiscoveryQuery: '(transport OR vehicle OR shipping OR aviation) AND (energy OR emissions OR electric)',
-    newsSources: ['transportandenergy.com', 'theguardian.com', 'bbc.co.uk'],
+    newsDiscoveryQuery: '(transport OR vehicle OR shipping OR aviation OR IMO OR ICAO) AND (energy OR emissions OR electric)',
+    newsSources: ['transportandenergy.com', 'theguardian.com', 'carbonbrief.org'],
     newsSectorRules: [{ subjects: ['transport', 'vehicle', 'car', 'shipping', 'aviation', 'airline', 'fleet', 'mobility', 'bus', 'rail', 'ferry', 'TfL'],
       contexts: ['zero-emission', 'zero emission', 'electric vehicle', 'electric car', 'carbon', 'emission', 'shipping fuel', 'aviation fuel', 'clean transport', 'hydrogen'] }],
     pdfPage: 102,
@@ -336,7 +351,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'water-waste-circular-economy': {
-    newsDiscoveryQuery: '(water OR waste OR recycling) AND (climate OR environment OR circular)',
+    newsDiscoveryQuery: '(water OR waste OR recycling OR UNEP) AND (climate OR environment OR circular)',
+    newsSources: ['theguardian.com', 'downtoearth.org.in', 'news.mongabay.com'],
     pdfPage: 108,
     // p. 108: "Specialist feeds for I08R: eea_rss, reliefweb."
     specialistFeeds: ['eea_rss', 'reliefweb'],
@@ -352,8 +368,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'agriculture-food-aquaculture': {
     // Include farmers/farming and word stems used in real sector headlines.
-    newsDiscoveryQuery: '(agri* OR farming OR farmer* OR food OR aquacultur*) AND (climate OR environment* OR sustainab*)',
-    newsSources: ['agronigeria.ng', 'theguardian.com', 'bbc.co.uk'],
+    newsDiscoveryQuery: '(agri* OR farming OR farmer* OR food OR aquacultur* OR FAO) AND (climate OR enviro* OR sustainab*)',
+    newsSources: ['agronigeria.ng', 'theguardian.com', 'downtoearth.org.in'],
     newsSectorRules: [{ subjects: ['agricultur*', 'farming', 'farmer', 'food', 'aquacultur*', 'crop', 'fishery', 'fisheries', 'irrigation', 'soil'],
       contexts: ['climate finance', 'agricultural adaptation', 'climate-smart', 'climate-resilient', 'soil', 'food systems',
         'food production', 'biodiversity', 'irrigation', 'sustainable farming', 'food waste', 'sustainable crop', 'local food'],
@@ -377,7 +393,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'mining-natural-resources': {
     newsDiscoveryQuery: '(mining OR minerals) AND (climate OR energy OR environment OR water OR deforestation)',
-    newsSources: ['news.mongabay.com', 'theguardian.com', 'bbc.co.uk'],
+    newsSources: ['news.mongabay.com', 'theguardian.com', 'downtoearth.org.in'],
     newsSectorRules: [{ subjects: ['mining', 'mine', 'minerals', 'mineral extraction', 'rare earth', 'copper', 'coal mine'],
       contexts: ['environment*', 'biodiversity', 'water', 'deforest*', 'pollut*', 'rehabilitation', 'emission', 'carbon', 'energy transition', 'energy security', 'sustainability'] }],
     pdfPage: 120,
@@ -395,6 +411,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'tourism-hospitality-destinations': {
     newsDiscoveryQuery: '(tourism OR hotel OR hospitality) AND (climate OR energy OR sustainability OR environment OR turtle)',
+    newsSources: ['theguardian.com', 'news.mongabay.com', 'downtoearth.org.in'],
     pdfPage: 126,
     // p. 126: "Specialist feeds for I11R: eea_rss, gbif_literature."
     specialistFeeds: ['eea_rss', 'gbif_literature'],
@@ -409,8 +426,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
     ],
   },
   'technology-telecoms-data-infrastructure': {
-    newsDiscoveryQuery: '("data centre" OR datacenter OR telecom) AND (energy OR water OR emissions OR carbon)',
-    newsSources: ['betakit.com', 'theguardian.com', 'bbc.co.uk'],
+    newsDiscoveryQuery: '("data centre" OR datacenter OR telecom OR ITU) AND (energy OR water OR emissions OR carbon)',
+    newsSources: ['theguardian.com', 'pv-magazine.com', 'esgnews.com'],
     newsSectorRules: [{ subjects: ['data centre', 'data center', 'datacenter', 'telecom*', 'digital infrastructure', 'AI infrastructure'],
       contexts: ['energy', 'water', 'emission', 'carbon', 'power', 'cooling', 'renewab*', 'environment*'] }],
     pdfPage: 132,
@@ -431,7 +448,7 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   },
   'healthcare-education-institutional-estates': {
     newsDiscoveryQuery: '(hospital OR campus OR healthcare OR university) AND (climate OR energy OR environment)',
-    newsSources: ['logisticsnews.ph', 'theguardian.com', 'bbc.co.uk'],
+    newsSources: ['logisticsnews.ph', 'theguardian.com', 'downtoearth.org.in'],
     newsSectorRules: [{ subjects: ['hospital', 'campus', 'university', 'universities', 'school', 'college', 'healthcare', 'medical center', 'medical centre'],
       contexts: ['renewable energy', 'solar power', 'solar energy', 'energy efficiency', 'power purchase', 'power supply',
         'decarbon*', 'wastewater treatment', 'water reuse', 'building retrofit', 'heat pump', 'net zero campus'],

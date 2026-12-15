@@ -26,6 +26,41 @@ describe('client priority stories (Dec 2026)', () => {
     expect(isPriorityStory(story(title), NOW)).toBe(true);
   });
 
+  // Client, Dec 2026: "the same should also go for each industries updates". Industry pages
+  // need the UN agencies and development-finance bodies of their own sectors.
+  it.each([
+    'FAO Investing $7.1m in Five-year Programme to Promote Sustainable Food Systems',
+    'IFAD and Kenya launch climate-resilient farming fund',
+    'WFP warns drought will deepen food insecurity in Somalia',
+    'IMO agrees global carbon price for shipping',
+    'ICAO members back sustainable aviation fuel target',
+    'UN Tourism: international arrivals reach record high',
+    'WHO warns rising heat is driving hospital admissions',
+    'ITU report tracks energy use of data centres',
+    'ILO says green jobs grew faster than fossil fuel jobs',
+    'IAEA approves support for small modular reactors in Ghana',
+    'Hospitals adopt heat plans', // the agency named only in the summary, in full
+  ])('puts sector UN-agency news first on industry pages: %s', title => {
+    const summary = title === 'Hospitals adopt heat plans' ? 'The World Health Organization published guidance on Monday.' : null;
+    expect(isPriorityStory(story(title, summary), NOW)).toBe(true);
+  });
+
+  it.each([
+    'KfW Plans At Least $16.2 Billion in Green Bonds Within 2027 Funding',
+    'IDB approves $500 million for Brazil grid upgrades',
+    'IsDB signs water infrastructure financing with Senegal',
+    'NDB issues panda green bond to fund clean energy projects',
+    'Agence Française de Développement backs Kenyan geothermal plant',
+    'Development finance institutions commit $2bn to African solar',
+  ])('puts more development-finance news first: %s', title => {
+    expect(isPriorityStory(story(title), NOW)).toBe(true);
+  });
+
+  it('does not mistake everyday words or a political party for an agency', () => {
+    expect(isPriorityStory(story('Who will pay for climate damage?'), NOW)).toBe(false);
+    expect(isPriorityStory(story('AfD gains seats in Saxony state election'), NOW)).toBe(false);
+  });
+
   it('puts research and studies first when the headline says so', () => {
     expect(isPriorityStory(story('Coral reefs recover faster than expected, study finds'), NOW)).toBe(true);
     // A passing mention in the summary is not a research story.

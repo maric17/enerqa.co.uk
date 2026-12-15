@@ -34,6 +34,7 @@ import { DOMAIN_FEEDS, INDUSTRY_FEEDS, matchesNewsContext, matchesNewsSector, ne
 import { industryDiscoveryQueries, industryRefreshSlugs } from './discovery';
 import { isStockMarketNews, STOCK_MARKET_QUERIES } from './markets';
 import { reviewNewsItems, type EditorialStats } from './editorial';
+import { priorityFirst } from './priority';
 
 export type { NewsItem, NewsBasketKey, NewsProvider } from './types';
 export { NEWS_BASKETS, PROVIDER_META } from './types';
@@ -755,7 +756,9 @@ export async function fetchNewsForKeywords(
 
   // "Sources failed" is judged on this page's own providers only (p. 226).
   diagnostics.counts.returned = Math.min(capped.length, limit);
-  return withItems({ ...buildResult(pooled, status), diagnostics }, capped.slice(0, limit));
+  // Client, Dec 2026: industry (and domain) pages lead with recent UN, development-bank and
+  // research stories, like the homepage tabs. Nothing is dropped; the rest stays newest first.
+  return withItems({ ...buildResult(pooled, status), diagnostics }, priorityFirst(capped).slice(0, limit));
 }
 
 /**
