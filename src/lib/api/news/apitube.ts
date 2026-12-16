@@ -86,8 +86,6 @@ export async function fetchApiTubeQuery(query: string, revalidate = NEWS_REFRESH
   const key = providerKey('apitube');
   if (!key) return fail('apitube', 'not_configured', 'API_TUBE_API_KEY is not set.');
   const stockHeadlineSearch = !options.basket && query === STOCK_MARKET_QUERIES[0];
-  const categories = options.basket ? API_TUBE_CATEGORIES[options.basket]
-    : STOCK_MARKET_QUERIES.includes(query) ? ['medtop:04000000'] : ['medtop:06000000', 'medtop:04000000', 'medtop:08000000'];
   const sources = options.basket ? API_TUBE_TOPIC_SOURCES[options.basket]
     : stockHeadlineSearch ? STOCK_HEADLINE_SOURCES
     : Object.values(INDUSTRY_FEEDS).find(feed => feed.newsDiscoveryQuery === query)?.newsSources ?? API_TUBE_SOURCES;
@@ -108,9 +106,9 @@ export async function fetchApiTubeQuery(query: string, revalidate = NEWS_REFRESH
   });
   // Simple title matching found recent stock coverage when the broad Boolean search returned none.
   params.set(stockHeadlineSearch ? 'title' : 'query', stockHeadlineSearch ? 'stocks' : apiTubeQuery(query));
-  // Search broadly by topic; returned category evidence is still required by screening.
-  // Combining both filters loses relevant stories assigned to a neighbouring category.
-  if (!options.basket && !stockHeadlineSearch) params.set('category.id', categories.join(','));
+  // No category.id on any search: returned category evidence is still required by screening, and
+  // combining both filters loses relevant stories assigned to a neighbouring category. On 15-16 Dec
+  // 2026 APITube also timed out (HTTP 504 after ~26 s) on it, failing every industry and stock job.
   const request = () => fetchFromProvider<ApiTubePage>('apitube', `${ENDPOINT}?${params}`, {
     headers: { 'X-API-Key': key }, revalidate, fresh, tags: ['news'], timeoutMs: 30000,
     rejectBody: rejectApiTubeBody, errorCode: body => String((body as ApiTubePage | null)?.errors?.[0]?.code ?? ''),

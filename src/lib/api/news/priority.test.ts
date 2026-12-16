@@ -67,6 +67,15 @@ describe('client priority stories (Dec 2026)', () => {
     expect(isPriorityStory(story('Heatwave grips Europe', 'Researchers said temperatures could rise.'), NOW)).toBe(false);
   });
 
+  it('does not treat a product case study as research', () => {
+    // Led the live Energy page on 16 Dec 2026.
+    expect(isPriorityStory(story('Case study: Remote stowing and snowmelt modeling restores solar generation faster'), NOW)).toBe(false);
+    expect(isPriorityStory(story('Two case studies on rooftop solar in Kenya'), NOW)).toBe(false);
+    expect(isPriorityStory(story('German study puts co-located battery revenues within 4% of standalone'), NOW)).toBe(true);
+    // A case study about a priority organisation still counts through the organisation.
+    expect(isPriorityStory(story('Case study: World Bank solar programme in Zambia'), NOW)).toBe(true);
+  });
+
   it('finds an organisation named only in the summary', () => {
     expect(isPriorityStory(story('Global oil surplus forecast cut', 'The International Energy Agency said on Friday…'), NOW)).toBe(true);
   });

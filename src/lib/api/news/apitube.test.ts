@@ -66,6 +66,17 @@ it.each(['climate', 'energy', 'environment', 'business'] as const)('asks for the
   expect(new URL(vi.mocked(fetchFromProvider).mock.calls[0][1]).searchParams.get('per_page')).toBe('50');
 });
 
+// 15-16 Dec 2026: APITube timed out (HTTP 504/502 after ~26-30 s) on searches with category.id, so every
+// industry job and the stock job failed. The same searches answered in 1-6 s without it. Screening
+// (apiTubeTopics) still requires category evidence on each returned story.
+it.each([
+  ...Object.entries(INDUSTRY_FEEDS).map(([slug, feed]) => [slug, feed.newsDiscoveryQuery] as const),
+  ...STOCK_MARKET_QUERIES.map((query, index) => [`stocks-${index + 1}`, query] as const),
+])('sends no category filter with the %s search', async (_name, query) => {
+  await fetchApiTubeQuery(query, 3600, true, ['en'], { days: 7 });
+  expect(new URL(vi.mocked(fetchFromProvider).mock.calls[0][1]).searchParams.has('category.id')).toBe(false);
+});
+
 it('keeps industry and stock searches at their smaller pages', async () => {
   const industry = Object.values(INDUSTRY_FEEDS).find(feed => feed.newsSources)!;
   await fetchApiTubeQuery(industry.newsDiscoveryQuery, 3600, true);

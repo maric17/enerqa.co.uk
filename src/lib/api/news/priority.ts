@@ -16,12 +16,13 @@
  * "UN" not French "un"; "WHO" not "Who will pay"). AFD is matched only by its
  * full name, because "AfD" is also a German party. Full names match in any case.
  * Research must be in the headline: a passing "researchers said" in a summary
- * is not a research story.
+ * is not a research story, and neither is a product "case study".
  */
 const ORGANISATIONS = /\b(?:UN|UNFCCC|IPCC|UNEP|UNIDO|UNDP|WMO|IEA|IRENA|OECD|IMF|WEF|COP\d{2}|FAO|IFAD|WFP|IMO|ICAO|UNWTO|WHO|ITU|ILO|IAEA)\b/;
 const ORGANISATION_NAMES = /\b(?:United Nations|UN[- ]Energy|Intergovernmental Panel on Climate Change|International Energy Agency|International Renewable Energy Agency|World Economic Forum|World Meteorological Organi[sz]ation|Food and Agriculture Organi[sz]ation|International Fund for Agricultural Development|World Food Programme|International Maritime Organi[sz]ation|International Civil Aviation Organi[sz]ation|World Tourism Organi[sz]ation|World Health Organi[sz]ation|International Telecommunication Union|International Labour Organi[sz]ation|International Atomic Energy Agency)\b/i;
 const DEVELOPMENT_BANKS = /\b(?:MDBs?|AfDB|ADB|AIIB|EBRD|EIB|IFC|KfW|IDB|IsDB|NDB|DFIs?)\b/;
 const DEVELOPMENT_BANK_NAMES = /\b(?:World Bank|development banks?|European Investment Bank|International Finance Corporation|Green Climate Fund|Global Environment Facility|climate finance|development finance|Agence Fran[cç]aise de D[eé]veloppement|French Development Agency)\b/i;
+const CASE_STUDY = /\bcase[- ]stud(?:y|ies)\b/gi;
 const RESEARCH_HEADLINE = /\b(?:study|studies|research|researchers|scientists|peer[- ]reviewed)\b/i;
 
 /** Only recent stories jump the queue, so an old report never leads a tab for weeks. */
@@ -35,7 +36,7 @@ export function isPriorityStory(item: Story, now = Date.now()): boolean {
   const text = `${item.title} ${item.summary ?? ''}`;
   return ORGANISATIONS.test(text) || ORGANISATION_NAMES.test(text)
     || DEVELOPMENT_BANKS.test(text) || DEVELOPMENT_BANK_NAMES.test(text)
-    || RESEARCH_HEADLINE.test(item.title);
+    || RESEARCH_HEADLINE.test(item.title.replace(CASE_STUDY, ''));
 }
 
 /** Priority stories first; both groups keep their incoming (newest-first) order. */
