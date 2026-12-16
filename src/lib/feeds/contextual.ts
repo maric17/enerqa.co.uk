@@ -278,7 +278,8 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
       ['methane emissions', 'gas flaring', 'oil decarbonisation'],
       ['oil market', 'LNG', 'petrochemical energy efficiency'],
     ],
-    relatedNewsTerms: ['oil', 'fuel', 'diesel', 'natural gas', 'refinery', 'refineries', 'pipeline', 'petroleum', 'petrochemical*', 'methane'],
+    // Not "pipeline" alone: solar and investment project pipelines reached this page (Dec 2026).
+    relatedNewsTerms: ['oil', 'fuel', 'diesel', 'natural gas', 'refinery', 'refineries', 'gas pipeline', 'pipeline leak', 'pipeline spill', 'petroleum', 'petrochemical*', 'methane'],
     researchThemes: [
       'oil gas methane flaring industrial decarbonisation',
       'petrochemical energy efficiency environmental assessment transition',
@@ -353,6 +354,13 @@ export const INDUSTRY_FEEDS: Record<string, IndustryFeed> = {
   'water-waste-circular-economy': {
     newsDiscoveryQuery: '(water OR waste OR recycling OR UNEP) AND (climate OR environment OR circular)',
     newsSources: ['theguardian.com', 'downtoearth.org.in', 'news.mongabay.com'],
+    // The headline must be about water or waste. A passing "water" in the summary, or a utility's
+    // name ("Dubai Electricity and Water Authority"), put solar deals on this page (Dec 2026).
+    newsSectorRules: [{ subjects: ['water', 'wastewater', 'groundwater', 'waterway*', 'river', 'drought', 'sewage', 'sanitation', 'desalination', 'reservoir',
+      'waste', 'recycl*', 'circular', 'plastic', 'landfill', 'resource recovery'],
+      contexts: ['water', 'wastewater', 'groundwater', 'waterway*', 'drought', 'sewage', 'sanitation', 'desalination',
+        'waste', 'recycl*', 'circular', 'plastic', 'landfill', 'pollut*', 'resource recovery'],
+      exclude: ['hot water'] }],
     pdfPage: 108,
     // p. 108: "Specialist feeds for I08R: eea_rss, reliefweb."
     specialistFeeds: ['eea_rss', 'reliefweb'],
