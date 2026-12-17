@@ -109,9 +109,11 @@ export function hasEditorialRejection(item: Pick<NewsItem, 'title' | 'summary' |
     && typeof review.reviewedAt === 'string' && Number.isFinite(Date.parse(review.reviewedAt)));
 }
 
-/** Newspaper digests mix subjects and must not be promoted as individual topic stories. */
+/** Newspaper digests and weekly reviews mix subjects and must not be promoted as individual topic stories. */
 export function isNewsRoundup(title: string): boolean {
-  return /^(?:(?:Scotland|Wales|England|Northern Ireland)['’]s papers|newspaper headlines?|the papers|paper review|press review|front pages?|news (?:roundup|round-up|digest))\b/i.test(title.trim());
+  return /^(?:(?:Scotland|Wales|England|Northern Ireland)['’]s papers|newspaper headlines?|the papers|paper review|press review|front pages?|news (?:roundup|round-up|digest))\b/i.test(title.trim())
+    // Anywhere in the title: "ESG News: Week In Review – Dec 7 – Dec 13" (17 Dec 2026).
+    || /\bweek in review\b/i.test(title);
 }
 
 export type NewsBasketKey = 'all' | 'climate' | 'energy' | 'environment' | 'business';

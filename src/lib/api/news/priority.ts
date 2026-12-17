@@ -25,8 +25,12 @@ const DEVELOPMENT_BANK_NAMES = /\b(?:World Bank|development banks?|European Inve
 const CASE_STUDY = /\bcase[- ]stud(?:y|ies)\b/gi;
 const RESEARCH_HEADLINE = /\b(?:study|studies|research|researchers|scientists|peer[- ]reviewed)\b/i;
 
-/** Only recent stories jump the queue, so an old report never leads a tab for weeks. */
-export const PRIORITY_MAX_AGE_DAYS = 7;
+/**
+ * Only stories from the last 3 days jump the queue. 17 Dec 2026: with 7 days, 11 Dec stories
+ * still led the Climate tab six days later, because only about three new climate priority
+ * stories appear each week. After 3 days they take their normal newest-first place.
+ */
+export const PRIORITY_MAX_AGE_DAYS = 3;
 
 type Story = { title: string; summary?: string | null; publishedAt?: string | null };
 

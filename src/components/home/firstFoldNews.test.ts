@@ -194,3 +194,37 @@ describe('homepage tabs put the client\'s priority stories first', () => {
   });
 });
 
+// 17 Dec 2026: ESG News publishes several climate stories a day, so without a limit it would
+// fill whole tabs. In a replay of 13–17 Dec, one publisher filled the Climate tab in 13 of 24 runs.
+describe('homepage tabs mix publishers', () => {
+  const climateTab = (pool: NewsItem[]) => selectHeroStoryGroups(pool)[0].map((story) => story.title);
+  // A climate story from a given approved publisher, published `hours` ago.
+  const from = (domain: string, title: string, hours: number) => item(title, title,
+    { id: `https://${domain}/${title}`, url: `https://${domain}/${title}`, domain, publisher: domain, publishedAt: hoursAgo(hours) });
+
+  it('shows at most two stories from one publisher when another publisher has recent news', () => {
+    const pool = [
+      from('esgnews.com', 'Climate change: Holcim wins carbon contract', 1),
+      from('esgnews.com', 'Climate change: banks rethink nature finance', 2),
+      from('esgnews.com', 'Climate change: insurers price heat risk', 3),
+      from('carbonbrief.org', 'Climate change will drive mass coral bleaching', 30),
+    ];
+    expect(climateTab(pool)).toEqual([
+      'Climate change: Holcim wins carbon contract',
+      'Climate change: banks rethink nature finance',
+      'Climate change will drive mass coral bleaching',
+    ]);
+  });
+
+  it('fills the tab from one publisher rather than reach back for old news', () => {
+    const pool = [
+      from('esgnews.com', 'Climate change: Holcim wins carbon contract', 1),
+      from('esgnews.com', 'Climate change: banks rethink nature finance', 2),
+      from('esgnews.com', 'Climate change: insurers price heat risk', 3),
+      from('carbonbrief.org', 'Climate change will drive mass coral bleaching', 24 * 5),
+    ];
+    expect(climateTab(pool)).toHaveLength(3);
+    expect(climateTab(pool)).not.toContain('Climate change will drive mass coral bleaching');
+  });
+});
+
