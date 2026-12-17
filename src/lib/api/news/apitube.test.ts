@@ -265,6 +265,21 @@ it('spends every topic search slot on approved publishers that APITube collects'
   expect(API_TUBE_TOPIC_SOURCES.business).toContain('esgnews.com');
 });
 
+// 17 Dec 2026: the Guardian and BBC slots returned no climate stories for a week, so the Climate tab
+// went stale. ESG News (19 stories) and Down To Earth (3) returned climate stories that pass screening.
+it('searches climate publishers that are delivering climate news', () => {
+  expect(API_TUBE_TOPIC_SOURCES.climate).toEqual(['carbonbrief.org', 'esgnews.com', 'downtoearth.org.in']);
+});
+
+// 17 Dec 2026: ESG News' weekly digest repeats stories already shown and was saved in two tabs.
+it('rejects weekly digests before publication', () => {
+  const [item] = mapApiTubeResults([raw({ title: 'ESG News: Week In Review – Dec 7 – Dec 13, 2026',
+    description: 'In this week’s ESG News Week In Review, carbon pricing and disclosure rules moved on three continents.',
+    href: 'https://esgnews.com/esg-news-week-in-review-dec-7-dec-13-2026/',
+    categories: [{ id: 'medtop:20000418', name: 'climate change', score: 2 }] })], new Date().toISOString());
+  expect(screenApiTubeItem(item).editorialReview?.decision).toBe('rejected');
+});
+
 it('names the client\'s organisations in the topic searches, without dropping the topic words', () => {
   expect(API_TUBE_TOPIC_QUERIES.climate).toMatch(/^climate OR emissions .* OR IPCC OR UNFCCC/);
   expect(API_TUBE_TOPIC_QUERIES.energy).toMatch(/^solar OR electricity .* OR IEA OR IRENA/);

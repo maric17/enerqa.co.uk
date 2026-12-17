@@ -204,6 +204,26 @@ export function selectHeroStoryGroups(pool: NewsItem[], limit = 3): NewsItem[][]
   return HERO_CATEGORIES.map((category, index) => {
     const matches = priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(category.key))));
     const lead = leads[index];
-    return (lead ? [lead, ...matches.filter(item => item.id !== lead.id)] : matches).slice(0, limit);
+    return mixPublishers(lead ? [lead, ...matches.filter(item => item.id !== lead.id)] : matches, limit);
   });
+}
+
+/** A story this recent can take a place from a publisher's third story. */
+const MIX_RECENT_DAYS = 3;
+
+/**
+ * 17 Dec 2026: ESG News publishes several climate stories a day and could fill whole tabs.
+ * Pass 1 takes recent stories in order, at most two per publisher. Pass 2 fills any empty
+ * place in order, so a tab is never left short and old news is never picked just for variety.
+ * The lead stays first: if it is not recent, nothing else is either, so pass 2 starts with it.
+ */
+function mixPublishers(ordered: NewsItem[], limit: number, now = Date.now()): NewsItem[] {
+  const picked: NewsItem[] = [];
+  for (const item of ordered) {
+    const recent = item.publishedAt !== null && now - Date.parse(item.publishedAt) <= MIX_RECENT_DAYS * 86_400_000;
+    const fromPublisher = picked.filter(other => other.domain === item.domain).length;
+    if (picked.length < limit && recent && fromPublisher < 2) picked.push(item);
+  }
+  for (const item of ordered) if (picked.length < limit && !picked.includes(item)) picked.push(item);
+  return picked;
 }

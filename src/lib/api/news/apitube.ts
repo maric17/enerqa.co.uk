@@ -23,8 +23,11 @@ export const API_TUBE_CATEGORIES = {
 // unep.org or betakit.com, so those slots now go to specialists that report on the UN, IEA,
 // IPCC and development banks. BBC returned nothing either, but an empty slot takes none of
 // the page; a busy off-topic publisher there would (Ecofin cut business from 6 to 3 of 10).
+// 17 Dec 2026: the Guardian and BBC gave the climate search nothing for a week and the Climate tab
+// went stale, so climate uses ESG News and Down To Earth (19 and 3 screened stories that week).
+// The other searches keep the Guardian slot, so its stories show again if APITube restores it.
 export const API_TUBE_TOPIC_SOURCES = {
-  climate: ['theguardian.com', 'bbc.co.uk', 'carbonbrief.org'],
+  climate: ['carbonbrief.org', 'esgnews.com', 'downtoearth.org.in'],
   energy: ['theguardian.com', 'transportandenergy.com', 'pv-magazine.com'],
   environment: ['theguardian.com', 'news.mongabay.com', 'downtoearth.org.in'],
   business: ['theguardian.com', 'bbc.co.uk', 'esgnews.com'],

@@ -87,9 +87,11 @@ describe('client priority stories (Dec 2026)', () => {
     expect(isPriorityStory(story('Solar farm opens in Texas'), NOW)).toBe(false);
   });
 
-  it('lets only recent stories jump the queue, so an old report never leads for weeks', () => {
-    expect(isPriorityStory(story('IPCC approves report', null, daysAgo(6)), NOW)).toBe(true);
-    expect(isPriorityStory(story('IPCC approves report', null, daysAgo(8)), NOW)).toBe(false);
+  // 17 Dec 2026: with a 7-day window, 11 Dec stories still led the Climate tab on 17 Dec,
+  // because only about three new climate priority stories appear each week.
+  it('lets only stories from the last 3 days jump the queue, so a tab never sticks on week-old news', () => {
+    expect(isPriorityStory(story('IPCC approves report', null, daysAgo(2.5)), NOW)).toBe(true);
+    expect(isPriorityStory(story('IPCC approves report', null, daysAgo(3.5)), NOW)).toBe(false);
     expect(isPriorityStory(story('IPCC approves report', null, null as unknown as string), NOW)).toBe(false);
   });
 
