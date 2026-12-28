@@ -15,7 +15,7 @@ import { DOMAIN_FEEDS, INDUSTRY_FEEDS, newsPhrases } from '../../feeds/contextua
 vi.mock('./policy', () => ({ PAGE_NEWS_PROVIDERS: ['thenewsapi'], DEFAULT_NEWS_PROVIDERS: ['thenewsapi'], REFRESH_NEWS_PROVIDERS: ['thenewsapi'] }));
 
 vi.mock('./thenewsapi', () => ({ fetchTheNewsApiBasket: vi.fn(), fetchTheNewsApiQuery: vi.fn() }));
-vi.mock('./newsdata', () => ({ NEWSDATA_DELAY_HOURS: 12, PAGE_BASKET_SECONDS: 43200,
+vi.mock('./newsdata', () => ({ PAGE_BASKET_SECONDS: 43200,
   basketQuery: (phrases: string[]) => phrases.join(' OR '), fetchNewsdataBasket: vi.fn(), fetchNewsdataQuery: vi.fn() }));
 vi.mock('./gdelt', () => ({ fetchGdeltNews: vi.fn(), fetchGdeltQuery: vi.fn() }));
 vi.mock('./eiaRss', () => ({ EIA_BASKETS: ['all', 'energy'], fetchEiaNews: vi.fn() }));

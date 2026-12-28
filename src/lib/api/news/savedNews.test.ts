@@ -17,7 +17,7 @@ vi.mock('./policy', () => ({
 }));
 
 vi.mock('./newsdata', () => ({
-  NEWSDATA_DELAY_HOURS: 12, PAGE_BASKET_SECONDS: 43200,
+  PAGE_BASKET_SECONDS: 43200,
   basketQuery: (phrases: string[]) => phrases.join(' OR '),
   fetchNewsdataBasket: vi.fn(), fetchNewsdataQuery: vi.fn(),
 }));

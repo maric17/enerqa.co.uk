@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchNews, type NewsItem, type NewsResult } from '@/lib/api/news';
+import { formatDateTimeUtc } from './firstFoldNews';
 import { MarketsCommentary } from './MajorMarkets';
 import { getMarketArticleImages } from './marketArticleImages';
 
@@ -46,15 +47,31 @@ describe('separate Major Markets commentary', () => {
   });
 
   it('prefers the newest available market reporting, with honest timestamps', async () => {
-    vi.mocked(fetchNews).mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([
-      { ...item('old', 'FTSE shares fall'), publishedAt: new Date(Date.now() - 86400000).toISOString() },
-      item('new', 'Nasdaq stocks rise'),
-    ], false));
-    render(await MarketsCommentary());
+    const older = { ...item('old', 'FTSE shares fall'), publishedAt: new Date(Date.now() - 86400000).toISOString() };
+    const newer = item('new', 'Nasdaq stocks rise');
+    vi.mocked(fetchNews).mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([older, newer], false));
+    const { container } = render(await MarketsCommentary());
     expect(screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual([
       expect.stringContaining('Nasdaq stocks rise'), expect.stringContaining('FTSE shares fall'),
     ]);
-    expect(screen.getAllByText(/Feed checked/)).toHaveLength(2);
+    expect([...container.querySelectorAll('time')].map(time => time.dateTime)).toEqual([newer.publishedAt, older.publishedAt]);
+  });
+
+  // Client, Dec 2026: the same line as the rest of the news, "only the time of the article".
+  it('shows only the publisher and publication time, even for old, cached or EIA stories', async () => {
+    const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
+    const cached = { publishedAt: threeDaysAgo, retrievedAt: threeDaysAgo, feedRefreshedAt: threeDaysAgo };
+    vi.mocked(fetchNews).mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([
+      { ...item('prices', 'FTSE shares fall'), ...cached }, { ...item('energy', 'Nasdaq stocks rise', 'eia_rss'), ...cached },
+    ]));
+    const { container } = render(await MarketsCommentary());
+    // The full text of each card, so a "Via", "Feed checked", "delayed" or "Cached" line would fail here.
+    const card = (publisher: string, title: string) => `${publisher}${formatDateTimeUtc(threeDaysAgo)}${title} (opens the original article in a new tab)`;
+    expect([...container.querySelectorAll('.market-commentary-copy')].map(copy => copy.textContent)).toEqual([
+      card('The Guardian', 'FTSE shares fall'), card('U.S. EIA', 'Nasdaq stocks rise'),
+    ]);
+    // The date is in English on Arabic pages too; without this the day number jumps to the end of it.
+    for (const time of container.querySelectorAll('time')) expect(time).toHaveAttribute('dir', 'auto');
   });
 
   // Client, Dec 2026: the cards must be "much smaller" to fit a small column,
@@ -70,7 +87,6 @@ describe('separate Major Markets commentary', () => {
     vi.mocked(fetchNews).mockResolvedValueOnce(result([item('bond', 'London stocks rally')])).mockResolvedValueOnce(result([], false));
     render(await MarketsCommentary());
     expect(screen.getByRole('link', { name: /London stocks rally/ })).toBeInTheDocument();
-    expect(screen.queryByText(/NewsData delayed/)).not.toBeInTheDocument();
   });
 
   it('reports an outage only when every relevant provider fails', async () => {

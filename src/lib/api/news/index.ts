@@ -17,7 +17,7 @@ import {
   NEWS_BASKETS,
   PROVIDER_META,
 } from './types';
-import { basketQuery, fetchNewsdataBasket, fetchNewsdataQuery, NEWSDATA_DELAY_HOURS, PAGE_BASKET_SECONDS } from './newsdata';
+import { basketQuery, fetchNewsdataBasket, fetchNewsdataQuery, PAGE_BASKET_SECONDS } from './newsdata';
 import { fetchEiaNews, EIA_BASKETS } from './eiaRss';
 import { fetchTheNewsApiBasket, fetchTheNewsApiQuery } from './thenewsapi';
 import { fetchApiTubeBasket, fetchApiTubeQuery } from './apitube';
@@ -38,7 +38,6 @@ import { priorityFirst } from './priority';
 
 export type { NewsItem, NewsBasketKey, NewsProvider } from './types';
 export { NEWS_BASKETS, PROVIDER_META } from './types';
-export { NEWSDATA_DELAY_HOURS } from './newsdata';
 
 /** Shared saved-news pipeline. This evaluation branch uses APITube alone.
  * Legacy connectors are kept for explicit maintenance and a later fallback rollout.
@@ -787,6 +786,3 @@ function withItems(result: NewsResult, items: NewsItem[]): NewsResult {
     stale: items.some((i) => isNewsItemStale(i)),
   };
 }
-
-/** Re-exported so UI files can label the free-plan delay without importing the connector. */
-export const NEWS_DELAY_HOURS = NEWSDATA_DELAY_HOURS;

@@ -50,7 +50,7 @@ describe('full-screen domain news carousel', () => {
     ['the homepage', undefined],
     ['industry pages', { title: 'Energy & Utilities', slug: 'energy-utilities' }],
   ])('shows only the publisher and publication time under a story on %s', (_page, industry) => {
-    const { container } = render(<GlobalNewsPanel industry={industry} slides={[{ ...slides[0], item: { ...slides[0].item!, older: true } }]} />);
+    const { container } = render(<GlobalNewsPanel industry={industry} slides={[slides[0]]} />);
     const source = container.querySelector('.home-hero-source')!;
     expect(source).toHaveTextContent(/^The Guardian17 Oct 2026, 12:00 UTC$/);
     expect(source.nextElementSibling).toBeNull();

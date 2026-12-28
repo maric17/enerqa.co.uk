@@ -24,8 +24,6 @@ export type NewsCardData = {
   /** p. 13: the card names the publisher, not its web address. */
   publisher: string;
   publishedAt: string | null;
-  /** Article age stays separate from the last successful feed check. */
-  older?: boolean;
   /** p. 13 asks for publication date AND time; the year is included too. */
   dateLabel: string | null;
 };
@@ -88,7 +86,6 @@ export function toCard(item: NewsItem): NewsCardData {
     url: item.url,
     publisher: publisherName(item),
     publishedAt: item.publishedAt,
-    older: Boolean(item.publishedAt && Date.now() - Date.parse(item.publishedAt) > 48 * 3600_000),
     dateLabel: formatDateTimeUtc(item.publishedAt),
   };
 }
