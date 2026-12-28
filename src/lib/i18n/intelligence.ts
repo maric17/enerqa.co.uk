@@ -3,8 +3,8 @@ import { siteText, type SiteLanguage } from './site';
 
 const arabic: Readonly<Record<string, string>> = {
   'Open-access news, research, official updates and corporate disclosures on climate, energy, environment and sustainable business.': 'أخبار وبحوث ومستجدات رسمية وإفصاحات شركات متاحة للقراءة مجاناً في مجالات المناخ والطاقة والبيئة والأعمال المستدامة.',
-  'Explore open-access news, research and official updates from around the world. Every result links to complete reading available free of charge without a subscription or sign-in. These external records are distinct from Enerqa-authored publications.': 'استكشف الأخبار والبحوث والمستجدات الرسمية المتاحة للجميع من أنحاء العالم. تقودك كل نتيجة إلى النص الكامل مجاناً ودون اشتراك أو تسجيل دخول. ويقدّم هذا القسم مواد من مصادر خارجية تُعرض بلغتها الأصلية، بينما تجد أعمال إنيرقا في قسم المنشورات.',
-  "Content belongs to its original publishers. Free reading does not grant republication rights for articles or images. APITube's evaluation feed is delayed by at least 12 hours.": 'يعود المحتوى إلى ناشريه الأصليين. وتبقى حقوق إعادة نشر المقالات والصور محفوظة عند إتاحتها للقراءة المجانية. ويتأخر موجز APITube التجريبي 12 ساعة على الأقل.',
+  'Explore open-access news, research and official updates from around the world. Every result links to complete reading available free of charge without a subscription or sign-in. These external records are distinct from Enerqa-authored publications.': 'استكشف الأخبار والبحوث والمستجدات الرسمية المتاحة للجميع من أنحاء العالم. تقودك كل نتيجة إلى النص الكامل مجاناً ودون اشتراك أو تسجيل دخول. ويقدّم هذا القسم مواد من مصادر خارجية تُعرض بلغتها الأصلية، بينما تجد أعمال إنيرقا في قسم «منشورات إنيرقا».',
+  "Content belongs to its original publishers. Free reading does not grant republication rights for articles or images.": 'يعود المحتوى إلى ناشريه الأصليين. وتبقى حقوق إعادة نشر المقالات والصور محفوظة عند إتاحتها للقراءة المجانية.',
   'Sources': 'المصادر',
   'Sources, attribution and methodology': 'المصادر ونسب المحتوى والمنهجية',
   'Related Enerqa content': 'محتوى ذو صلة من إنيرقا',
@@ -17,7 +17,6 @@ const arabic: Readonly<Record<string, string>> = {
   'Conflicting country or region selections were cleared.': 'أُزيلت خيارات البلدان أو المناطق التي تتعارض مع اختيارك.',
   'Geography updated. Country selections also set their parent region and continent.': 'حُدّث النطاق الجغرافي. يؤدي اختيار بلد أيضاً إلى تحديد منطقته وقارته.',
   'No options available.': 'لا توجد خيارات متاحة.',
-  'Topic': 'الموضوع',
   'Domain': 'المجال',
   'Industry': 'القطاع',
   'Continent': 'القارة',
@@ -41,6 +40,7 @@ const arabic: Readonly<Record<string, string>> = {
   'Sources are temporarily unavailable. Please try again later.': 'المصادر غير متاحة مؤقتاً. يُرجى المحاولة لاحقاً.',
   'No open-access results match these filters.': 'لا توجد نتائج متاحة للقراءة مجاناً تطابق عوامل التصفية.',
   'News': 'أخبار',
+  'Research': 'البحوث',
   'Policy and Official Updates': 'السياسات والمستجدات الرسمية',
   'Corporate Disclosures': 'إفصاحات الشركات',
   'Issuer': 'جهة الإصدار',
@@ -97,7 +97,7 @@ const arabic: Readonly<Record<string, string>> = {
 };
 
 export const FILTER_LABELS: Readonly<Record<string, string>> = {
-  q: 'Search', theme: 'Topic', domain: 'Domain', industry: 'Industry',
+  q: 'Search', domain: 'Domain', industry: 'Industry',
   continent: 'Continent', region: 'Region', country: 'Country',
   type: 'Content Type', language: 'Language', dateRange: 'Date Range',
 };

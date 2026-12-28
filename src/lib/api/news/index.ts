@@ -78,8 +78,6 @@ export type NewsResult = {
   newsSourcesFailed: boolean;
   /** How each provider asked for this result answered: "ok" or its failure reason. */
   providerStatus: Partial<Record<NewsProvider, ProviderOutcome>>;
-  /** True when a displayed item came from a delayed free news plan. */
-  hasDelayedSource: boolean;
   /**
    * True when a displayed item is older than its provider's refresh interval,
    * i.e. the shared cache could not be refreshed. p. 227: show the cached items
@@ -304,7 +302,6 @@ function buildResult(items: NewsItem[], status: Collected['status']): NewsResult
     sourcesFailed: sourcesFailedFor({ providerStatus: status }, all),
     newsSourcesFailed: sourcesFailedFor({ providerStatus: status }, PAGE_NEWS_PROVIDERS),
     providerStatus: status,
-    hasDelayedSource: items.some((i) => i.provider === 'newsdata' || i.provider === 'apitube'),
     stale: items.some((i) => isNewsItemStale(i)),
   };
 }
@@ -787,7 +784,6 @@ function withItems(result: NewsResult, items: NewsItem[]): NewsResult {
     // what's actually contributing to the current displayed result.
     sources: result.sources.filter((s) => ids.has(s.id)),
     unavailable: items.length === 0,
-    hasDelayedSource: items.some((i) => i.provider === 'newsdata'),
     stale: items.some((i) => isNewsItemStale(i)),
   };
 }

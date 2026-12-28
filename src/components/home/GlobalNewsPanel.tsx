@@ -139,20 +139,11 @@ export function GlobalNewsPanel({ slides, loading = false, diagnostics, industry
             {item.teaser && <p className="home-hero-teaser">{item.teaser}</p>}
             <span className="sr-only"> (opens the original article in a new tab)</span>
           </a>
-          <p className="home-hero-source" lang={language === 'ar' ? 'en' : undefined}><span>{item.publisher}</span>{item.publishedAt && item.dateLabel && <time dateTime={item.publishedAt}>{item.dateLabel}</time>}</p>
-          {/* Industry pages show their per-article feed details here. */}
-          {industry && <p className="home-hero-attribution" data-feed-attribution>
-            {item.providerLabel && `Via ${item.providerLabel}. `}
-            {story.delayed && 'Free feed delayed 12h+. '}
-            {story.retrievedAt && `Feed checked ${story.retrievedAt}. `}
-            {item.older && 'Published more than 48 hours ago. '}
-            {story.stale && 'Cached headline; refresh unavailable. '}
-            <Link href="/data-portal/sources">Sources and rights</Link>
-          </p>}
+          <p className="home-hero-source" lang={language === 'ar' ? 'en' : undefined}><span>{item.publisher}</span>{item.publishedAt && item.dateLabel && <time dir="auto" dateTime={item.publishedAt}>{item.dateLabel}</time>}</p>
         </> : <div className="home-hero-empty">
           <h2>{slide.sourcesFailed ? t('This source is temporarily unavailable.') : t('No relevant updates are available.')}</h2>
           <p>{t(slide.label)}</p>
-          <Link href={industry ? newsHref : `${newsHref}?theme=${slide.key}`}>{t('Browse Global Intelligence')} <ArrowUpRight aria-hidden="true" /></Link>
+          <Link href={industry ? newsHref : `${newsHref}?domain=${slide.domain}`}>{t('Browse Global Intelligence')} <ArrowUpRight aria-hidden="true" /></Link>
         </div>}
       </div>
       <div className="home-hero-footer">

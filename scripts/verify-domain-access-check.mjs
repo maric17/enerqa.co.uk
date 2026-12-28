@@ -13,7 +13,7 @@ try {
   page.on('pageerror', error => report.pageErrors.push(error.message));
   for (let visit = 0; visit < 2; visit++) {
     const response = await page.goto(origin + path, { waitUntil: 'networkidle', timeout: 90000 });
-    const heading = page.getByRole('heading', { name: 'Research and Articles', exact: true });
+    const heading = page.getByRole('heading', { name: 'Research', exact: true });
     await heading.waitFor();
     const section = heading.locator('xpath=ancestor::section[1]');
     const cards = await section.locator('li a[target="_blank"]').evaluateAll(links => links.map(link => ({ title: link.querySelector('h3')?.textContent, href: link.href })));

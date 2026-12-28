@@ -3,13 +3,13 @@ import { fetchNews, isNewsItemStale, type NewsItem } from '@/lib/api/news';
 import { DOMAIN_FEEDS, INDUSTRY_FEEDS } from './contextual';
 import { tagIntelligence, type IntelligenceItem } from './intelligence';
 import { readSavedResearch } from './savedIntelligence';
-import { hasEditorialApproval } from '@/lib/api/news/types';
+import { hasEditorialApproval, publisherName } from '@/lib/api/news/types';
 
 export function newsIntelligence(item: NewsItem): IntelligenceItem {
   const tagged = tagIntelligence({
     id: item.id, title: item.title, summary: item.summary, url: item.url,
     type: ['eia_rss', 'eea_rss'].includes(item.provider) ? 'official' : 'news',
-    publisher: item.publisher, source: item.providerLabel, sourceId: item.provider,
+    publisher: publisherName(item), source: item.providerLabel, sourceId: item.provider,
     publishedAt: item.publishedAt, retrievedAt: item.retrievedAt, language: item.language,
     authors: [], doi: null, documentType: item.docType ?? null,
     verifiedOpen: item.accessStatus === 'verified_open', stale: isNewsItemStale(item),

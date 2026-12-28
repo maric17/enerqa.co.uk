@@ -53,7 +53,6 @@ it('shows only TheNewsAPI on homepage, domain/industry and saved-search reads de
   for (const result of [await fetchNews(), await fetchNewsForKeywords(['solar']), await searchNews('solar')]) {
     expect(result.items.map(item => item.provider)).toEqual(['thenewsapi']);
     expect(result.sources.map(source => source.label)).toEqual(['TheNewsAPI']);
-    expect(result.hasDelayedSource).toBe(false);
   }
   for (const call of [...legacyCalls, fetchTheNewsApiBasket, fetchTheNewsApiQuery]) expect(call).not.toHaveBeenCalled();
 });

@@ -40,8 +40,9 @@ const FOOTER_GROUPS: { title: string; links: { label: string; href: string }[] }
   {
     title: 'Knowledge Hub',
     links: [
-      { label: 'Publications', href: '/knowledge-hub' },
+      // Same order and names as the page's own collection switch.
       { label: 'Global Intelligence', href: '/knowledge-hub/global-intelligence' },
+      { label: 'Enerqa Publications', href: '/knowledge-hub' },
     ],
   },
   {
@@ -67,7 +68,6 @@ const FOOTER_GROUPS: { title: string; links: { label: string; href: string }[] }
     links: [
       { label: 'About Enerqa', href: '/about' },
       { label: 'Our Approach', href: '/about#approach' },
-      { label: 'People and Organisation', href: '/about#people' },
     ],
   },
 ];

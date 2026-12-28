@@ -18,7 +18,7 @@ const result = (items: NewsItem[], failed = false): NewsResult => ({
   items, sources: [], availableRegions: [], availableLanguages: [], retrievedAt: new Date().toISOString(),
   unavailable: !items.length, sourcesFailed: failed, newsSourcesFailed: failed,
   providerStatus: { apitube: failed ? 'unavailable' : 'ok' },
-  hasDelayedSource: false, stale: false,
+  stale: false,
 });
 beforeEach(() => vi.clearAllMocks());
 

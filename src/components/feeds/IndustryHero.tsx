@@ -2,8 +2,8 @@ import React, { Suspense } from 'react';
 import Link from '@/components/ui/SiteLink';
 import { Container } from '@/components/ui/Container';
 import { GlobalNewsPanel } from '@/components/home/GlobalNewsPanel';
-import { formatDateTimeUtc, toCard, type HeroSlide } from '@/components/home/firstFoldNews';
-import { fetchNewsForKeywords, isNewsItemStale } from '@/lib/api/news';
+import { toCard, type HeroSlide } from '@/components/home/firstFoldNews';
+import { fetchNewsForKeywords } from '@/lib/api/news';
 import { INDUSTRY_FEEDS, newsPhrases } from '@/lib/feeds/contextual';
 import { industryRefreshJob } from '@/lib/api/news/discovery';
 import { pilotHref } from '@/lib/i18n/pilot';
@@ -12,8 +12,7 @@ import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 type Industry = { title: string; slug: string };
 
 function emptySlide({ title, slug }: Industry): HeroSlide {
-  return { key: slug, label: title, item: null, sourcesFailed: false,
-    retrievedAt: null, delayed: false, stale: false };
+  return { key: slug, label: title, item: null, sourcesFailed: false };
 }
 
 /** Read the same saved, sector-filtered feed previously shown lower on the page. */
@@ -24,12 +23,7 @@ export async function IndustryHeadlines({ industry, language = 'en' }: { industr
   const result = await fetchNewsForKeywords(newsPhrases(feed), 3, { baskets: feed.newsBaskets,
     contextRules: feed.newsContextRules, sectorRules: feed.newsSectorRules,
     refreshJob: industryRefreshJob(industry.slug) });
-  const stories = result.items.map(item => ({
-    item: toCard(item),
-    retrievedAt: formatDateTimeUtc(item.feedRefreshedAt ?? item.retrievedAt),
-    delayed: ['apitube', 'newsdata'].includes(item.provider),
-    stale: isNewsItemStale(item),
-  }));
+  const stories = result.items.map(item => ({ item: toCard(item) }));
   const slide: HeroSlide = { ...emptySlide(industry), stories,
     ...stories[0], sourcesFailed: result.sourcesFailed };
   return <GlobalNewsPanel industry={industry} slides={[slide]} language={language} />;

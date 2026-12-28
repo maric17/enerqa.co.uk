@@ -71,10 +71,9 @@ export function formatDate(iso: string | null): string | null {
  * p. 227 "with a stale-data notice". The connectors work the flag out from the
  * provider's own refresh interval; this is where a reader finally sees it.
  */
-export function FeedMeta({ sources, retrievedAt, extra, stale = false, language = 'en' }: {
+export function FeedMeta({ sources, retrievedAt, stale = false, language = 'en' }: {
   sources: string[];
   retrievedAt: string | null;
-  extra?: string;
   stale?: boolean;
   language?: SiteLanguage;
 }) {
@@ -90,7 +89,6 @@ export function FeedMeta({ sources, retrievedAt, extra, stale = false, language 
       )}
       {t('Sources:')} {sources.join(', ')}.
       {retrieved && <> {t('Retrieved by Enerqa')} {retrieved}.</>}
-      {extra && <> {extra}</>}
     </p>
   );
 }

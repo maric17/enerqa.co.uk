@@ -1,10 +1,11 @@
 import React from 'react';
 import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 import { ArrowUpRight } from 'lucide-react';
-import { fetchNews, fetchNewsForKeywords, NEWS_DELAY_HOURS, PAGE_NEWS_PROVIDERS } from '@/lib/api/news';
+import { fetchNews, fetchNewsForKeywords, PAGE_NEWS_PROVIDERS } from '@/lib/api/news';
 import type { NewsBasketKey } from '@/lib/api/news';
+import { publisherName } from '@/lib/api/news/types';
 import { SourceUnavailable } from '@/components/ui/SourceUnavailable';
-import { FeedMeta, formatDate, formatRetrieved } from './feedParts';
+import { formatDateTimeUtc } from '@/components/home/firstFoldNews';
 
 /**
  * CN/EN/NN/BN "Latest News" and Knowledge Hub news previews.
@@ -15,6 +16,9 @@ import { FeedMeta, formatDate, formatRetrieved } from './feedParts';
  * cards with headline, source,
  * publication time and short permitted description. This trial uses APITube alone. EIA and EEA RSS items
  * are official analysis and appear in the official-updates modules instead.
+ *
+ * Client, Dec 2026: each card shows the publisher and the article's own time, like the
+ * homepage. Feed-check and delay notices are left out.
  *
  * Without `phrases` it previews the whole Global Intelligence news pool (the
  * four topic baskets), as the Knowledge Hub's K05 block does (p. 156).
@@ -67,11 +71,11 @@ export async function NewsFeed({
                 <p dir={language === 'ar' ? 'auto' : undefined} className="m-0 text-sm text-[var(--ink-soft)] line-clamp-3">{item.summary}</p>
               )}
               <div className="mt-auto flex items-center gap-2 border-t border-[var(--line)] pt-3 text-xs text-[var(--ink-muted)]">
-                <span className="font-semibold uppercase tracking-wide">{item.publisher}</span>
+                <span className="font-semibold uppercase tracking-wide">{publisherName(item)}</span>
                 {item.publishedAt && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <time dateTime={item.publishedAt}>{formatDate(item.publishedAt)}</time>
+                    <time dir="auto" className="shrink-0" dateTime={item.publishedAt}>{formatDateTimeUtc(item.publishedAt)}</time>
                   </>
                 )}
                 <ArrowUpRight className="ms-auto h-4 w-4 shrink-0" aria-hidden="true" />
@@ -81,16 +85,6 @@ export async function NewsFeed({
           </li>
         ))}
       </ul>
-      <FeedMeta language={language}
-        sources={result.sources.map((s) => s.label)}
-        retrievedAt={result.retrievedAt}
-        stale={result.stale}
-        // p. 37: "Show source delays rather than calling the free feed live."
-        extra={[
-          result.refreshedAt ? (language === 'ar' ? `آخر تحديث للموجز ${formatRetrieved(result.refreshedAt)}.` : `Feed last refreshed ${formatRetrieved(result.refreshedAt)}.`) : '',
-          result.hasDelayedSource ? (language === 'ar' ? `تتأخر الأخبار في الخطة المجانية ${NEWS_DELAY_HOURS} ساعة على الأقل.` : `Free-plan news items are delayed by at least ${NEWS_DELAY_HOURS} hours.`) : '',
-        ].filter(Boolean).join(' ') || undefined}
-      />
     </div>
   );
 }

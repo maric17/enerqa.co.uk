@@ -13,7 +13,7 @@ const slides: HeroSlide[] = HERO_CATEGORIES.map(category => ({
   item: { id: category.key, title: `Story for ${category.key}`, teaser: 'A licensed short teaser.',
     url: `https://www.theguardian.com/${category.key}`, publisher: 'The Guardian',
     publishedAt: '2026-10-17T12:00:00Z', dateLabel: '17 Oct 2026, 12:00 UTC' },
-  sourcesFailed: false, retrievedAt: null, delayed: false, stale: false,
+  sourcesFailed: false,
 }));
 
 beforeEach(() => {
@@ -27,7 +27,6 @@ describe('full-screen domain news carousel', () => {
   const threeStories = () => slides.map(slide => ({ ...slide, stories: Array.from({ length: 3 }, (_, index) => ({
     item: { ...slide.item!, id: `${slide.key}-${index}`, title: `${slide.key} article ${index + 1}`,
       url: `https://www.theguardian.com/${slide.key}/${index + 1}` },
-    retrievedAt: `Article ${index + 1} refresh`, delayed: false, stale: index === 2,
   })) }));
 
   it('refreshes saved stories periodically and when a hidden page becomes visible', () => {
@@ -46,11 +45,17 @@ describe('full-screen domain news carousel', () => {
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
-  it('shows the publisher and publication date without the feed notice inside the homepage banner', () => {
-    render(<GlobalNewsPanel slides={[{ ...slides[0], retrievedAt: '29 Oct 2026, 06:30 UTC', item: { ...slides[0].item!, older: true, providerLabel: 'APITube' }, delayed: true, stale: true }]} />);
-    expect(screen.getByText('The Guardian')).toBeVisible();
-    expect(screen.getByText('17 Oct 2026, 12:00 UTC')).toBeVisible();
-    expect(screen.queryByText(/Via APITube|Feed delayed|Feed checked|Cached headline|Published more than 48 hours ago/i)).not.toBeInTheDocument();
+  // Client, Dec 2026: industry pages show the same line as the homepage, "only the time of the article".
+  it.each([
+    ['the homepage', undefined],
+    ['industry pages', { title: 'Energy & Utilities', slug: 'energy-utilities' }],
+  ])('shows only the publisher and publication time under a story on %s', (_page, industry) => {
+    const { container } = render(<GlobalNewsPanel industry={industry} slides={[{ ...slides[0], item: { ...slides[0].item!, older: true } }]} />);
+    const source = container.querySelector('.home-hero-source')!;
+    expect(source).toHaveTextContent(/^The Guardian17 Oct 2026, 12:00 UTC$/);
+    expect(source.nextElementSibling).toBeNull();
+    // The date is in English on Arabic pages too; without this the day number jumps to the end of it.
+    expect(source.querySelector('time')).toHaveAttribute('dir', 'auto');
     expect(screen.queryByRole('link', { name: 'Sources and rights' })).not.toBeInTheDocument();
   });
 
@@ -79,6 +84,12 @@ describe('full-screen domain news carousel', () => {
     expect(screen.getByRole('link', { name: /Browse Global Intelligence/ })).toHaveAttribute('href', '/knowledge-hub/global-intelligence?industry=energy-utilities&type=news');
     expect(screen.getByRole('button', { name: 'Next headline' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Play slideshow' })).toBeDisabled();
+  });
+
+  it('sends an empty homepage tab to that domain in Global Intelligence', () => {
+    render(<GlobalNewsPanel slides={slides.map(slide => ({ ...slide, item: null }))} />);
+    expect(screen.getByRole('link', { name: /Browse Global Intelligence/ }))
+      .toHaveAttribute('href', '/knowledge-hub/global-intelligence?domain=climate-action-carbon-management');
   });
 
   it('selects each article through its domain line segments and updates the article link', () => {
