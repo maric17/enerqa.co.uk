@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { IntelligenceBrowser } from './IntelligenceBrowser';
-import { tagIntelligence } from '@/lib/feeds/intelligence';
+import { CONTENT_TYPES, tagIntelligence } from '@/lib/feeds/intelligence';
 import { LanguageProvider } from '@/components/LanguageProvider';
 
 const saved = tagIntelligence({
@@ -16,7 +16,7 @@ function mount() {
     domains={[]} industries={[]} languages={[{ value: 'en', label: 'EN' }]} labels={{}} />);
 }
 function choose(label: string, values: string[]) {
-  if (['Content Type', 'Language', 'Date Range'].includes(label)) {
+  if (['Language', 'Date Range'].includes(label)) {
     const summary = screen.getByText(/Additional filters/);
     if (!summary.closest('details')?.open) fireEvent.click(summary);
   }
@@ -57,6 +57,17 @@ it('localizes the controls while keeping the original source record and API filt
   expect(url.searchParams.get('country')).toBe('DEU');
   expect(window.location.pathname).toBe('/ar/knowledge-hub/global-intelligence');
   expect(screen.getByRole('link', { name: 'إزالة البلد: ألمانيا' })).toBeInTheDocument();
+});
+
+// Client, Dec 2026: the "Research" name "needs to be reflected in the search results".
+it.each([
+  ['en', 'Research · Open access', 'Remove type: Research'],
+  ['ar', 'البحوث · وصول مفتوح', 'إزالة نوع المحتوى: البحوث'],
+] as const)('names research results and the applied filter "Research" (%s)', (language, card, chip) => {
+  render(<LanguageProvider language={language}><IntelligenceBrowser initialItems={[{ ...saved, type: 'research' }]} initialFilters={{ type: ['research'] }}
+    initialPage={1} initialSourcesFailed={false} domains={[]} industries={[]} languages={[]} labels={CONTENT_TYPES} /></LanguageProvider>);
+  expect(screen.getByText(card)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: chip })).toBeInTheDocument();
 });
 
 it('keeps selections pending until Apply filters submits one request with linked geography', async () => {

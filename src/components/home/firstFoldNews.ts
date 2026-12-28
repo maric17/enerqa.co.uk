@@ -1,6 +1,6 @@
 import { isStockMarketNews } from '@/lib/api/news/markets';
 import type { NewsBasketKey, NewsItem } from '@/lib/api/news/types';
-import { applyGate, byNewest, getBasket, matchesBasket, NEWS_BASKETS, newsImageUrl } from '@/lib/api/news/types';
+import { applyGate, byNewest, getBasket, matchesBasket, NEWS_BASKETS, newsImageUrl, publisherName } from '@/lib/api/news/types';
 import { priorityFirst } from '@/lib/api/news/priority';
 
 /**
@@ -23,11 +23,7 @@ export type NewsCardData = {
   url: string;
   /** p. 13: the card names the publisher, not its web address. */
   publisher: string;
-  /** Aggregator attribution, separate from the publisher of the article. */
-  providerLabel?: string;
   publishedAt: string | null;
-  /** Article age stays separate from the last successful feed check. */
-  older?: boolean;
   /** p. 13 asks for publication date AND time; the year is included too. */
   dateLabel: string | null;
 };
@@ -88,10 +84,8 @@ export function toCard(item: NewsItem): NewsCardData {
     imageUrl: newsImageUrl(item.imageUrl),
     teaser: shortTeaser(item.summary),
     url: item.url,
-    publisher: item.publisher || item.domain,
-    providerLabel: item.providerLabel,
+    publisher: publisherName(item),
     publishedAt: item.publishedAt,
-    older: Boolean(item.publishedAt && Date.now() - Date.parse(item.publishedAt) > 48 * 3600_000),
     dateLabel: formatDateTimeUtc(item.publishedAt),
   };
 }
@@ -158,31 +152,25 @@ export function buildMarketView(pool: NewsItem[], shown: NewsItem[], limit = 2):
 }
 
 export type HeroCategoryKey = Exclude<NewsBasketKey, 'all'>;
-export type HeroStory = {
-  item: NewsCardData;
-  retrievedAt: string | null;
-  delayed: boolean;
-  stale: boolean;
-};
+export type HeroStory = { item: NewsCardData };
 export type HeroSlide = {
   /** Domain keys on the homepage, or an industry slug for a sector hero. */
   key: string;
   label: string;
+  /** Homepage tabs only: the domain page that shares this tab's news. */
+  domain?: string;
   item: NewsCardData | null;
   sourcesFailed: boolean;
-  retrievedAt: string | null;
-  delayed: boolean;
-  stale: boolean;
   /** Extra stories use the same verified saved pool as the lead story. */
   stories?: HeroStory[];
 };
 
 /** The hero contains only the four domains; markets has its own section. */
-export const HERO_CATEGORIES: { key: HeroCategoryKey; label: string }[] = [
-  { key: 'climate', label: 'Climate Action & Carbon Management' },
-  { key: 'energy', label: 'Energy Systems & Transition' },
-  { key: 'environment', label: 'Environment, Nature & Circularity' },
-  { key: 'business', label: 'Sustainable Business, ESG & Finance' },
+export const HERO_CATEGORIES: { key: HeroCategoryKey; label: string; domain: string }[] = [
+  { key: 'climate', label: 'Climate Action & Carbon Management', domain: 'climate-action-carbon-management' },
+  { key: 'energy', label: 'Energy Systems & Transition', domain: 'energy-systems-transition' },
+  { key: 'environment', label: 'Environment, Nature & Circularity', domain: 'environment-nature-circularity' },
+  { key: 'business', label: 'Sustainable Business, ESG & Finance', domain: 'sustainable-business-esg-finance' },
 ];
 
 /** Reuse the saved feed and its access gates; selecting slides costs no API calls. */

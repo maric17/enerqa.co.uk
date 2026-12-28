@@ -5,7 +5,6 @@ import { useSiteLanguage } from '@/components/LanguageProvider';
 import { DATE_RANGES, intelligenceCountry, intelligenceLanguage, intelligenceText } from '@/lib/i18n/intelligence';
 import { COUNTRIES, CONTINENTS, REGIONS, SCOPES, changeGeography, type GeographySelection } from '@/lib/feeds/coverage';
 import { CONTENT_TYPES, type IntelligenceFilters as Filters } from '@/lib/feeds/intelligence';
-import { NEWS_BASKETS } from '@/lib/api/news/types';
 
 type Choice = { value: string; label: string };
 export function IntelligenceFilters({ filters, domains, industries, languages, onFiltersChange, onSearch, onClear }: {
@@ -43,7 +42,7 @@ export function IntelligenceFilters({ filters, domains, industries, languages, o
       </div>
     </fieldset>;
   }
-  const additionalCount = ['type', 'language', 'dateRange'].reduce((count, key) => count + (current[key]?.length ?? 0), 0);
+  const additionalCount = ['language', 'dateRange'].reduce((count, key) => count + (current[key]?.length ?? 0), 0);
   return <SiteGetForm action="/knowledge-hub/global-intelligence" role="search" className="space-y-5"
     onSubmit={onSearch ? event => { event.preventDefault(); onSearch(); } : undefined}>
     <div className="space-y-2">
@@ -54,7 +53,8 @@ export function IntelligenceFilters({ filters, domains, industries, languages, o
       <button className="w-full rounded-lg bg-[var(--color-dark)] px-6 py-3 font-semibold text-white">{t('Search')}</button>
     </div>
     <p className="text-xs leading-relaxed text-gray-600">{t('Select any options, then apply filters. Options in the same group match any selection. Different groups must all match.')}</p>
-    {field('theme', 'Topic', NEWS_BASKETS.filter(basket => basket.key !== 'all').map(basket => ({ value: basket.key, label: basket.label })))}
+    {/* Client, Dec 2026: no Topic filter, and Content Type is always visible. */}
+    {field('type', 'Content Type', Object.entries(CONTENT_TYPES).map(([value, label]) => ({ value, label })))}
     {field('domain', 'Domain', domains)}
     {field('industry', 'Industry', industries)}
     {field('continent', 'Continent', choices([...CONTINENTS, ...SCOPES]), true)}
@@ -65,7 +65,6 @@ export function IntelligenceFilters({ filters, domains, industries, languages, o
     <details>
       <summary className="cursor-pointer text-sm font-semibold">{t('Additional filters')}{additionalCount > 0 && (language === 'ar' ? ` (المحدد: ${additionalCount})` : ` (${additionalCount} selected)`)}</summary>
       <div className="mt-4 space-y-5">
-        {field('type', 'Content Type', Object.entries(CONTENT_TYPES).map(([value, label]) => ({ value, label })))}
         {field('language', 'Language', languages)}
         {field('dateRange', 'Date Range', DATE_RANGES)}
       </div>

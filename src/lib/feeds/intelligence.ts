@@ -2,7 +2,7 @@ import { coverageFromText, type Coverage } from './coverage';
 import { DOMAIN_FEEDS, INDUSTRY_FEEDS, matchesNewsContext, newsIndustries, newsPhrases } from './contextual';
 import { containsAny, NEWS_BASKETS } from '@/lib/api/news/types';
 
-export const CONTENT_TYPES = { news: 'News', research: 'Research and Articles', official: 'Policy and Official Updates', disclosure: 'Corporate Disclosures' };
+export const CONTENT_TYPES = { news: 'News', research: 'Research', official: 'Policy and Official Updates', disclosure: 'Corporate Disclosures' };
 export type IntelligenceItem = {
   id: string; title: string; summary: string | null; url: string;
   type: keyof typeof CONTENT_TYPES; publisher: string; source: string; sourceId: string;
@@ -27,7 +27,7 @@ export function tagIntelligence(item: Omit<IntelligenceItem, 'coverage' | 'topic
 export function filterIntelligence(items: IntelligenceItem[], filters: IntelligenceFilters, now = Date.now()) {
   return items.filter(item => {
     if (!item.verifiedOpen) return false;
-    const fields: Record<string, string[]> = { theme: item.topics, domain: item.domains, industry: item.industries,
+    const fields: Record<string, string[]> = { domain: item.domains, industry: item.industries,
       type: [item.type], source: [item.sourceId], language: [item.language ?? 'unspecified'],
       continent: [...item.coverage.continent, ...item.coverage.scope], region: [...item.coverage.region, ...item.coverage.scope], country: item.coverage.country };
     for (const [key, values] of Object.entries(fields)) {

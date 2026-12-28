@@ -6,16 +6,15 @@ import { ArrowRight } from 'lucide-react';
 import { getPayload } from 'payload';
 import configPromise from '@/payload.config';
 import { Container } from '@/components/ui/Container';
-import { getPrivacyHref } from '@/lib/policies';
 import { PageHero } from '@/components/ui/PageHero';
 import { Button } from '@/components/ui/Button';
-import SubscribeForm from '@/components/SubscribeForm';
 import { NewsFeed } from '@/components/feeds/NewsFeed';
 import { FeedSkeleton } from '@/components/feeds/feedParts';
 import { resolveMediaUrl } from '@/lib/utils';
 import { publicationImage } from '@/components/publications/publicationImage';
 import KnowledgeHubClient from './KnowledgeHubClient';
 import { CollectionSwitch } from './CollectionSwitch';
+import { StayInformed } from './StayInformed';
 import { ARCHIVE_LABELS, lexicalText, searchWords, sortByDate, type PublicationCard } from './publicationFinder';
 
 // Handoff p. 227: unique descriptive title and meta description.
@@ -109,7 +108,7 @@ export async function KnowledgeHubContent({ language = 'en' }: { language?: Site
         <Container>
           <div className="max-w-4xl mb-8">
             <p className="text-[18px] md:text-[22px] leading-[1.6] text-[var(--ink-soft)] font-light m-0 whitespace-pre-line">
-              {t("Explore original Enerqa analysis alongside open-access news, research and official updates from around the world. Choose Publications for our own work, or Global Intelligence for external evidence relevant to climate, energy, environment, nature, circularity, ESG and finance.")}
+              {t("Explore original Enerqa analysis alongside open-access news, research and official updates from around the world. Choose Enerqa Publications for our own work, or Global Intelligence for external evidence relevant to climate, energy, environment, nature, circularity, ESG and finance.")}
             </p>
           </div>
         </Container>
@@ -129,7 +128,7 @@ export async function KnowledgeHubContent({ language = 'en' }: { language?: Site
           <div className="mb-8 max-w-3xl">
             <h2 id="k05-heading" className="m-0 text-3xl font-bold text-[var(--color-dark)]">{t("Global Intelligence")}</h2>
             <p className="m-0 mt-3 text-lg text-gray-600">
-              {t("Follow open-access news, research and official updates from external sources. Search the second collection by topic, domain and geography to explore evidence relevant to your interests.")}
+              {t("Follow open-access news, research and official updates from external sources. Search this collection by domain, content type and geography to explore evidence relevant to your interests.")}
             </p>
           </div>
           <Suspense fallback={<FeedSkeleton cards={3} columns="md:grid-cols-3" cardHeight="h-[220px]" />}>
@@ -143,25 +142,8 @@ export async function KnowledgeHubContent({ language = 'en' }: { language?: Site
         </Container>
       </section>
 
-      {/* K06 Stay Informed (p. 156). `id` is the target of the live site's
-          /newsletter-subscription redirect (next.config.ts). */}
-      <section id="stay-informed" aria-labelledby="k06-heading" className="mt-auto scroll-mt-24 border-t border-gray-200 bg-white py-16">
-        <Container>
-          <div className="mx-auto grid max-w-4xl gap-8 rounded-2xl border border-gray-200 bg-[var(--color-paper-alt)] p-8 md:grid-cols-[1fr_auto] md:items-end md:p-10">
-            <div>
-              <h2 id="k06-heading" className="m-0 text-3xl font-bold text-[var(--color-dark)]">{t("Stay Informed")}</h2>
-              <p className="m-0 mb-6 mt-3 text-lg text-gray-600">{t("Receive new Enerqa publications and selected updates.")}</p>
-              {/* The same working form as the footer. */}
-              <div className="max-w-md">
-                <SubscribeForm language={language} tone="light" privacyHref={await getPrivacyHref()} />
-              </div>
-            </div>
-            <Button href={pilotHref(language, '/contact?intent=project')} variant="secondary">
-              {t("Discuss Your Project")}
-            </Button>
-          </div>
-        </Container>
-      </section>
+      {/* K06 Stay Informed */}
+      <StayInformed language={language} />
     </div>
   );
 }

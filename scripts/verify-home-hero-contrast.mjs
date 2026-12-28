@@ -14,7 +14,7 @@ try {
   for(let index=0;index<4;index++) {
    await categories.nth(index).click();
    const measurements=await page.evaluate(()=>{
-    const selectors=['.home-hero-search h1','.home-hero-eyebrow','.home-hero-story h2','.home-hero-teaser','.home-hero-source','.home-hero-attribution','.home-hero-categories button','.home-hero-view-all'];
+    const selectors=['.home-hero-search h1','.home-hero-eyebrow','.home-hero-story h2','.home-hero-teaser','.home-hero-source','.home-hero-categories button','.home-hero-view-all'];
     return selectors.flatMap(selector=>Array.from(document.querySelectorAll(selector)).flatMap(element=>{
      const style=getComputedStyle(element);
      const bounds=element.getBoundingClientRect();

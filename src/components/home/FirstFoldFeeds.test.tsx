@@ -18,7 +18,7 @@ const result = (items: NewsItem[], failed = false, official = false): NewsResult
   items, sources: [], availableRegions: [], availableLanguages: [], retrievedAt: new Date().toISOString(),
   unavailable: !items.length, sourcesFailed: failed, newsSourcesFailed: failed,
   providerStatus: official ? { eia_rss: failed ? 'unavailable' : 'ok' } : { newsdata: failed ? 'unavailable' : 'ok', gdelt: failed ? 'rate_limited' : 'ok' },
-  hasDelayedSource: !!items.length, stale: false,
+  stale: false,
 });
 
 beforeEach(() => {

@@ -17,7 +17,7 @@ import {
   NEWS_BASKETS,
   PROVIDER_META,
 } from './types';
-import { basketQuery, fetchNewsdataBasket, fetchNewsdataQuery, NEWSDATA_DELAY_HOURS, PAGE_BASKET_SECONDS } from './newsdata';
+import { basketQuery, fetchNewsdataBasket, fetchNewsdataQuery, PAGE_BASKET_SECONDS } from './newsdata';
 import { fetchEiaNews, EIA_BASKETS } from './eiaRss';
 import { fetchTheNewsApiBasket, fetchTheNewsApiQuery } from './thenewsapi';
 import { fetchApiTubeBasket, fetchApiTubeQuery } from './apitube';
@@ -38,7 +38,6 @@ import { priorityFirst } from './priority';
 
 export type { NewsItem, NewsBasketKey, NewsProvider } from './types';
 export { NEWS_BASKETS, PROVIDER_META } from './types';
-export { NEWSDATA_DELAY_HOURS } from './newsdata';
 
 /** Shared saved-news pipeline. This evaluation branch uses APITube alone.
  * Legacy connectors are kept for explicit maintenance and a later fallback rollout.
@@ -78,8 +77,6 @@ export type NewsResult = {
   newsSourcesFailed: boolean;
   /** How each provider asked for this result answered: "ok" or its failure reason. */
   providerStatus: Partial<Record<NewsProvider, ProviderOutcome>>;
-  /** True when a displayed item came from a delayed free news plan. */
-  hasDelayedSource: boolean;
   /**
    * True when a displayed item is older than its provider's refresh interval,
    * i.e. the shared cache could not be refreshed. p. 227: show the cached items
@@ -304,7 +301,6 @@ function buildResult(items: NewsItem[], status: Collected['status']): NewsResult
     sourcesFailed: sourcesFailedFor({ providerStatus: status }, all),
     newsSourcesFailed: sourcesFailedFor({ providerStatus: status }, PAGE_NEWS_PROVIDERS),
     providerStatus: status,
-    hasDelayedSource: items.some((i) => i.provider === 'newsdata' || i.provider === 'apitube'),
     stale: items.some((i) => isNewsItemStale(i)),
   };
 }
@@ -787,10 +783,6 @@ function withItems(result: NewsResult, items: NewsItem[]): NewsResult {
     // what's actually contributing to the current displayed result.
     sources: result.sources.filter((s) => ids.has(s.id)),
     unavailable: items.length === 0,
-    hasDelayedSource: items.some((i) => i.provider === 'newsdata'),
     stale: items.some((i) => isNewsItemStale(i)),
   };
 }
-
-/** Re-exported so UI files can label the free-plan delay without importing the connector. */
-export const NEWS_DELAY_HOURS = NEWSDATA_DELAY_HOURS;

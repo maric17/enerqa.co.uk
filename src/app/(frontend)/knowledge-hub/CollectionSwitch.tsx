@@ -5,14 +5,17 @@ import Link from '@/components/ui/SiteLink';
 import { Container } from '@/components/ui/Container';
 
 /**
- * K02 "Choose a Collection" (p. 155), copy verbatim: "two prominent collection
+ * K02 "Choose a Collection" (p. 155): "two prominent collection
  * links directly below the introduction and above search ... The same switch
  * appears on Global Intelligence." Both collection pages render this one
  * component, so the two can't drift apart.
+ *
+ * Client, Dec 2026: Global Intelligence is the default, so it comes first and the
+ * header opens it; the other option is "Enerqa Publications".
  */
 const COLLECTIONS = [
-  { key: 'publications', label: 'Publications', href: '/knowledge-hub' },
   { key: 'global-intelligence', label: 'Global Intelligence', href: '/knowledge-hub/global-intelligence' },
+  { key: 'publications', label: 'Enerqa Publications', href: '/knowledge-hub' },
 ] as const;
 
 export function CollectionSwitch({ active, language = 'en' }: { active: (typeof COLLECTIONS)[number]['key']; language?: SiteLanguage }) {
@@ -26,7 +29,7 @@ export function CollectionSwitch({ active, language = 'en' }: { active: (typeof 
               {t("Choose a Collection")}
             </h2>
             <p className="m-0 mt-2 text-gray-600">
-              {t("Knowledge Hub contains two collections: Publications and Global Intelligence. Each has its own searchable results and filters.")}
+              {t("Knowledge Hub contains two collections: Global Intelligence and Enerqa Publications. Each has its own searchable results and filters.")}
             </p>
           </div>
           <nav aria-label={t('Knowledge Hub collections')}>

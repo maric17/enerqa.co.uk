@@ -1,9 +1,9 @@
 import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 import React, { Suspense } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { isNewsItemStale, NEWS_DELAY_HOURS, PAGE_NEWS_PROVIDERS, sourcesFailedFor } from '@/lib/api/news';
+import { PAGE_NEWS_PROVIDERS, sourcesFailedFor } from '@/lib/api/news';
 import { getHomeNews, getMarketCommentary } from './homeNews';
-import { buildMarketView, formatDateTimeUtc, selectHeroStoryGroups, toCard } from './firstFoldNews';
+import { buildMarketView, selectHeroStoryGroups, toCard } from './firstFoldNews';
 import { NewsThumbnail } from './NewsThumbnail';
 import { getMarketArticleImages } from './marketArticleImages';
 import { normaliseUrl } from '@/lib/api/news/types';
@@ -28,16 +28,8 @@ export async function MarketsCommentary() {
       return <article key={card.id} className="market-commentary-story">
         {imageUrl && <NewsThumbnail imageUrl={imageUrl} alt={editorial?.alt} variant="market" />}
         <div className="market-commentary-copy">
-          <p className="market-commentary-meta"><span>{card.publisher}</span>{card.publishedAt && card.dateLabel && <time dateTime={card.publishedAt}>{card.dateLabel}</time>}</p>
+          <p className="market-commentary-meta"><span>{card.publisher}</span>{card.publishedAt && card.dateLabel && <time dir="auto" dateTime={card.publishedAt}>{card.dateLabel}</time>}</p>
           <h3><a href={card.url} target="_blank" rel="noopener noreferrer" data-market-card>{card.title}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> (opens the original article in a new tab)</span></a></h3>
-          <p className="market-commentary-retrieved">
-            Via {item.providerLabel}.{' '}
-            {item.provider === 'newsdata' && `${item.providerLabel} delayed ${NEWS_DELAY_HOURS}h+. `}
-            Feed checked {formatDateTimeUtc(item.feedRefreshedAt ?? item.retrievedAt)}.
-            {card.older && ' Published more than 48 hours ago.'}
-            {isNewsItemStale(item) && ' Cached commentary; refresh unavailable.'}
-            {item.provider === 'eia_rss' && ' U.S. energy-market commentary.'}
-          </p>
         </div>
       </article>;
     })}

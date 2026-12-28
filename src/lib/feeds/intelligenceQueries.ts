@@ -1,7 +1,6 @@
 import { CONTENT_TYPES, type IntelligenceFilters } from './intelligence';
 import { DOMAIN_FEEDS, INDUSTRY_FEEDS, newsPhrases } from './contextual';
 import { COUNTRIES, CONTINENTS, REGIONS, SCOPES, changeGeography } from './coverage';
-import { NEWS_BASKETS } from '@/lib/api/news/types';
 
 export const INTELLIGENCE_SOURCES = {
   apitube: 'APITube',
@@ -9,12 +8,11 @@ export const INTELLIGENCE_SOURCES = {
   eea_rss: 'European Environment Agency', openalex: 'OpenAlex', doaj: 'DOAJ',
   osti: 'DOE OSTI.GOV', 'gbif-literature': 'GBIF literature', reliefweb: 'ReliefWeb', 'sec-edgar': 'SEC EDGAR',
 };
-export const INTELLIGENCE_KEYS = ['q', 'theme', 'domain', 'industry', 'continent', 'region', 'country', 'type', 'language', 'source', 'dateRange'];
+export const INTELLIGENCE_KEYS = ['q', 'domain', 'industry', 'continent', 'region', 'country', 'type', 'language', 'source', 'dateRange'];
 
 /** Keep shared URLs and the API on the same bounded, known filter vocabulary. */
 export function parseIntelligenceFilters(params: URLSearchParams): IntelligenceFilters {
   const allowed: Record<string, string[]> = {
-    theme: NEWS_BASKETS.filter(b => b.key !== 'all').map(b => b.key),
     domain: Object.keys(DOMAIN_FEEDS), industry: Object.keys(INDUSTRY_FEEDS),
     continent: [...CONTINENTS, ...SCOPES], region: [...REGIONS, ...SCOPES], country: COUNTRIES.map(c => c.code),
     type: Object.keys(CONTENT_TYPES), source: Object.keys(INTELLIGENCE_SOURCES), dateRange: ['24h', '7d', '30d'],
@@ -25,6 +23,12 @@ export function parseIntelligenceFilters(params: URLSearchParams): IntelligenceF
     filters[key] = [...new Set(values.filter(v => v && (
       key === 'q' || (key === 'language' ? /^(?:[a-z]{2,3}|unspecified)$/.test(v) : allowed[key]?.includes(v))
     )))];
+  }
+  // Client, Dec 2026: the Topic filter was removed. Each old ?theme= value has one matching domain,
+  // so links shared before then keep showing the same kind of results.
+  if (!filters.domain.length) {
+    const topics = params.getAll('theme');
+    filters.domain = Object.keys(DOMAIN_FEEDS).filter(slug => topics.includes(DOMAIN_FEEDS[slug].newsBasket));
   }
   if (filters.country.length && !filters.region.length && !filters.continent.length) {
     Object.assign(filters, changeGeography({ country: [], region: [], continent: [] }, 'country', filters.country));
@@ -48,9 +52,8 @@ function boundedOr(terms: string[], max: number): string {
 export function intelligenceQueries(filters: IntelligenceFilters) {
   const contextual = [...(filters.industry ?? []).map(s => INDUSTRY_FEEDS[s]), ...(filters.domain ?? []).map(s => DOMAIN_FEEDS[s])].filter(Boolean);
   const phrases = contextual.flatMap(f => newsPhrases(f).slice(0, 2));
-  const topics = (filters.theme ?? []).flatMap(key => NEWS_BASKETS.find(b => b.key === key)?.keywords.slice(0, 2) ?? []);
   const defaults = ['climate', 'energy', 'biodiversity', 'sustainability'];
-  const terms = filters.q?.[0] ? [filters.q[0]] : phrases.length ? phrases : topics.length ? topics : defaults;
+  const terms = filters.q?.[0] ? [filters.q[0]] : phrases.length ? phrases : defaults;
   const places = (filters.country ?? []).map(code => COUNTRIES.find(c => c.code === code)?.name ?? '');
   if (!places.length) places.push(...(filters.region?.length ? filters.region : filters.continent ?? []).filter(p => !SCOPES.includes(p)));
   const geography = boundedOr(places, 38);
@@ -61,13 +64,13 @@ export function intelligenceQueries(filters: IntelligenceFilters) {
   const news = geography ? `(${topic || fallback}) AND (${geography})` : topic || fallback;
   // GDELT's two approved domains leave room for a useful targeted query under 180 characters.
   const gdelt = `${news.replace(/ AND /g, ' ')} (domainis:theguardian.com OR domainis:reuters.com)`;
-  const researchTerms = filters.q?.[0] ? [filters.q[0]] : contextual.length ? contextual.map(f => f.researchThemes[0].split(' ').slice(0, 2).join(' ')) : topics.length ? topics : defaults;
+  const researchTerms = filters.q?.[0] ? [filters.q[0]] : contextual.length ? contextual.map(f => f.researchThemes[0].split(' ').slice(0, 2).join(' ')) : defaults;
   const researchTopic = boundedOr(researchTerms, geography ? 180 : 240);
   // Geography is combined with the topic rather than becoming a substitute topic.
   const research = geography ? `(${researchTopic}) AND (${geography})` : researchTopic;
   // Reuse the reviewed broad discovery basket for a single industry. Exact
   // phrase queries alone miss relevant headlines, such as tourism and habitat loss.
-  const industryQuery = filters.industry?.length === 1 && !filters.q?.length && !filters.domain?.length && !filters.theme?.length && !geography
+  const industryQuery = filters.industry?.length === 1 && !filters.q?.length && !filters.domain?.length && !geography
     ? INDUSTRY_FEEDS[filters.industry[0]]?.newsDiscoveryQuery : undefined;
   if (industryQuery && industryQuery.length <= 100) return { news: industryQuery,
     gdelt: `${boundedOr(INDUSTRY_FEEDS[filters.industry[0]].relatedNewsTerms?.slice(0, 3) ?? terms, 80)} (domainis:theguardian.com OR domainis:reuters.com)`, research };

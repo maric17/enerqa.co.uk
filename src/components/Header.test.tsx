@@ -70,6 +70,24 @@ describe('Header navigation (p. 7)', () => {
     expect(screen.queryByText('Data Portal')).toBeNull()
   })
 
+  // Client, Dec 2026: "Make the default Global Intelligence" for the Knowledge Hub.
+  it('opens the Knowledge Hub on Global Intelligence from every menu', () => {
+    const { container } = renderHeader()
+    const links = Array.from(container.querySelectorAll('a[href^="/knowledge-hub"]'))
+    // Desktop menu, domains panel, mobile menu and the search panel's quick links.
+    expect(links).toHaveLength(4)
+    for (const link of links) expect(link).toHaveAttribute('href', '/knowledge-hub/global-intelligence')
+  })
+
+  it.each(['/knowledge-hub', '/knowledge-hub/global-intelligence', '/knowledge-hub/a-publication'])('keeps Knowledge Hub highlighted on %s', (path) => {
+    pathname.mockReturnValue(path)
+    const { container } = renderHeader()
+    for (const menu of ['.primary-nav > .nav-item > a', '#mobile-nav > a']) {
+      const link = Array.from(container.querySelectorAll(menu)).find((el) => el.textContent?.includes('Knowledge Hub'))
+      expect(link).toHaveClass('active')
+    }
+  })
+
   it('toggles the mega menu by click and pins a hover-opened menu instead of closing it', () => {
     renderHeader()
     const trigger = domainsTrigger()

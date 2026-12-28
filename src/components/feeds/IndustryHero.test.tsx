@@ -37,18 +37,20 @@ describe('industry hero saved-news integration', () => {
     expect(screen.getByRole('heading', { name: 'This source is temporarily unavailable.' })).toBeInTheDocument();
   });
 
-  it('retains the source, timestamp and cache notice for a saved headline', async () => {
+  // Client, Dec 2026: "just as the global news in the homepage (only the time of the article)".
+  it('shows only the publisher and publication time for a saved headline', async () => {
     vi.mocked(fetchNewsForKeywords).mockResolvedValue({ sourcesFailed: false, items: [{
       id: 'solar', title: 'Solar energy investment grows', url: 'https://www.theguardian.com/solar',
-      summary: 'A licensed teaser.', publisher: 'The Guardian', domain: 'theguardian.com',
-      provider: 'thenewsapi', providerLabel: 'TheNewsAPI', imageUrl: null,
+      summary: 'A licensed teaser.', publisher: 'theguardian.com', domain: 'theguardian.com', // APITube sends only the address
+      provider: 'apitube', providerLabel: 'APITube', imageUrl: null,
+      // An old story from a failed refresh used to show every notice at once.
       publishedAt: '2026-10-20T05:00:00Z', retrievedAt: '2026-10-20T06:00:00Z',
       feedRefreshedAt: '2026-10-20T07:00:00Z', refreshFailed: true,
     }] } as unknown as NewsResult);
     render(await IndustryHeadlines({ industry: { title: 'Energy & Utilities', slug: 'energy-utilities' } }));
     expect(screen.getByRole('link', { name: /Solar energy investment grows/ })).toHaveAttribute('href', 'https://www.theguardian.com/solar');
     expect(screen.getByText('The Guardian')).toBeInTheDocument();
-    expect(screen.getByText(/Via TheNewsAPI/)).toHaveTextContent('Feed checked 20 Oct 2026, 07:00 UTC.');
-    expect(screen.getByText(/Via TheNewsAPI/)).toHaveTextContent('Cached headline; refresh unavailable.');
+    expect(screen.getByText('20 Oct 2026, 05:00 UTC')).toHaveAttribute('datetime', '2026-10-20T05:00:00Z');
+    expect(screen.queryByText(/APITube|delayed|Feed checked|48 hours|Cached/i)).not.toBeInTheDocument();
   });
 });

@@ -21,6 +21,7 @@ import { FeedSkeleton } from '@/components/feeds/feedParts';
 import { SourceUnavailable } from '@/components/ui/SourceUnavailable';
 import { getArabicDomain } from '@/lib/i18n/domains';
 import { domainLocalePreview } from '@/lib/i18n/domainLocalePreview';
+import { intelligenceText } from '@/lib/i18n/intelligence';
 import { pilotHref } from '@/lib/i18n/pilot';
 import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 
@@ -286,11 +287,11 @@ export async function DomainContent({ params, language = 'en' }: Props & { langu
         </Container>
       </section>
 
-      {/* CR - RESEARCH AND ARTICLES: OpenAlex (is_oa) first, DOAJ supplementary. */}
+      {/* CR - RESEARCH: OpenAlex (is_oa) first, DOAJ supplementary. */}
       <section className="py-20 bg-[var(--paper)] border-b border-[var(--line)]">
         <Container>
           <div className="flex justify-between items-end gap-6 mb-4">
-            <h2 className="text-3xl font-bold text-[var(--ink)]">{t("Research and Articles")}</h2>
+            <h2 className="text-3xl font-bold text-[var(--ink)]">{intelligenceText(language, 'Research')}</h2>
             <Link href={`/knowledge-hub/global-intelligence?type=research&domain=${slug}`} className="text-sm font-semibold text-[var(--color-secondary)] hover:underline shrink-0">
               {t("Explore Research")}
             </Link>

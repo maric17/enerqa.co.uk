@@ -6,7 +6,7 @@ import { SourceUnavailable } from '@/components/ui/SourceUnavailable';
 import { FeedMeta, formatDate } from './feedParts';
 
 /**
- * CR/ER/NR/BR "Research and Articles" and I{nn}R "Research and Official Updates".
+ * CR/ER/NR/BR "Research" and I{nn}R "Research and Official Updates".
  *
  * Each of the page's handoff research themes is one cached query (p. 212
  * onward), ranked OpenAlex first and DOAJ second (p. 28). Industry pages also

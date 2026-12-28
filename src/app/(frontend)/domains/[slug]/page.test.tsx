@@ -73,6 +73,14 @@ describe('CMS-managed domain industries', () => {
   });
 });
 
+// Client, Dec 2026: "Research" only, without "and Articles", to match the Global Intelligence filter.
+it.each([['en', 'Research'], ['ar', 'البحوث']] as const)('names the research section the same as the filter (%s)', async (language, name) => {
+  cms.find.mockResolvedValue({ docs: [{ id: 1, slug: domainSlugs[0], title: 'Domain', relevantIndustries: [] }] });
+  render(await DomainContent({ params: Promise.resolve({ slug: domainSlugs[0] }), language }));
+  expect(screen.getByRole('heading', { name })).toBeInTheDocument();
+  cleanup();
+});
+
 describe('Arabic domain pages', () => {
   afterEach(cleanup);
 

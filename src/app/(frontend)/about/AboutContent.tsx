@@ -102,18 +102,7 @@ export function AboutContent({ language = 'en' }: { language?: SiteLanguage }) {
         </Container>
       </section>
 
-      {/* A04 People and Organisation */}
-      <section id="people" className="py-20 scroll-mt-20">
-        <Container>
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-[var(--color-dark)] mb-6">{t("People and Organisation")}</h2>
-            <p className="text-xl text-gray-600 leading-relaxed mb-8">
-              {t("Our multidisciplinary approach brings relevant technical, environmental, climate, energy and business perspectives into the development process.")}
-            </p>
-            {/* Note: Team member cards omitted until approved profiles are provided per the specification. */}
-          </div>
-        </Container>
-      </section>
+      {/* A04 People and Organisation was removed (client, Dec 2026). */}
 
       {/* A05 Connect with Enerqa */}
       <section id="connect" className="py-20 bg-[var(--color-dark)] text-white scroll-mt-20">

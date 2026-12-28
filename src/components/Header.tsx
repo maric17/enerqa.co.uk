@@ -11,12 +11,15 @@ import { siteText, type SiteLanguage } from '@/lib/i18n/site';
 import { arabicPilotPath, pilotHref } from '@/lib/i18n/pilot';
 import { Container } from './ui/Container';
 
+// Client, Dec 2026: the Knowledge Hub opens on Global Intelligence; its switch leads to Enerqa Publications.
+const KNOWLEDGE_HUB = '/knowledge-hub/global-intelligence';
+
 const SITE_INDEX = [
   { title:'Homepage', url:'/' },
   { title:'Domains and Industries', url:'/domains-and-industries' },
   // p. 6: the lifecycle page sits beside the domains, so it is a quick link too.
   { title:'Project Development and Lifecycle Support', url:'/project-development' },
-  { title:'Knowledge Hub', url:'/knowledge-hub' },
+  { title:'Knowledge Hub', url: KNOWLEDGE_HUB },
   { title:'Data Explorer', url:'/data-portal/explorer' },
   { title:'Tools', url:'/tools' },
   { title:'About', url:'/about' },
@@ -48,7 +51,8 @@ export const INDUSTRIES = [
   { title: 'Healthcare, Education & Institutional Estates', slug: 'healthcare-education-institutional-estates' },
 ];
 
-// One link per real About segment (A01-A05, p. 170). The old "Network
+// One link per real About segment (A01-A05, p. 170), without A04 People and
+// Organisation, which was removed (client, Dec 2026). The old "Network
 // (Partners)" and "Offices & Branches" links pointed at sections that do not
 // exist - p. 170 allows addresses only after company approval, and p. 4 rules
 // out empty links.
@@ -56,7 +60,6 @@ const ABOUT_LINKS = [
   { href: '/about', en: 'About Enerqa', ar: 'عن إنيرقا' },
   { href: '/about#approach', en: 'Our Approach', ar: 'نهجنا' },
   { href: '/about#domains', en: 'Our Domains', ar: 'مجالاتنا' },
-  { href: '/about#people', en: 'People and Organisation', ar: 'الأفراد والمؤسسة' },
   { href: '/about#connect', en: 'Connect with Enerqa', ar: 'تواصل مع إنيرقا' },
 ];
 
@@ -302,7 +305,7 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
   });
 
   // A link clicked inside a panel closes it even when only the #hash changes
-  // (e.g. /about#people from /about), where the pathname effect never fires.
+  // (e.g. /about#approach from /about), where the pathname effect never fires.
   const closeOnLinkClick = (close: () => void) => (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('a')) close();
   };
@@ -323,8 +326,9 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
 
   const onLight = isScrolled || pathname !== '/';
   const inDomainsGroup = ['/domains', '/industries', '/project-development'].some((p) => pathname.startsWith(p));
-  const navLink = (href: string, en: React.ReactNode, ar?: string) => {
-    const isCurrent = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+  // `section` keeps an item highlighted across its whole section when the link opens a page inside it.
+  const navLink = (href: string, en: React.ReactNode, ar?: string, section = href) => {
+    const isCurrent = section === '/' ? pathname === '/' : pathname === section || pathname.startsWith(`${section}/`);
     return (
       <Link href={hrefFor(href)} className={isCurrent ? 'active' : ''} aria-current={pathname === href ? 'page' : undefined}>
         <span className="en">{en}</span>{ar && <span className="ar">{ar}</span>}
@@ -387,7 +391,7 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
 
                   <div className="mega-featured">
                     <Link href="/project-development" className="text-sm font-semibold text-[var(--color-dark)] hover:underline">{t("Project Development and Lifecycle Support")} →</Link>
-                    <Link href={hrefFor('/knowledge-hub')} className="text-sm font-semibold text-[var(--color-primary-deep)] hover:underline">{t("Explore the Knowledge Hub")} →</Link>
+                    <Link href={hrefFor(KNOWLEDGE_HUB)} className="text-sm font-semibold text-[var(--color-primary-deep)] hover:underline">{t("Explore the Knowledge Hub")} →</Link>
                     <Link href="/domains-and-industries" className="text-sm font-semibold text-[var(--color-primary-deep)] hover:underline">{t("View All Domains and Industries")} →</Link>
                   </div>
                 </div>
@@ -400,7 +404,7 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
                 </div>
               </div>
             </div>
-            <div className="nav-item">{navLink('/knowledge-hub', 'Knowledge Hub', 'مركز المعرفة')}</div>
+            <div className="nav-item">{navLink(KNOWLEDGE_HUB, 'Knowledge Hub', 'مركز المعرفة', '/knowledge-hub')}</div>
             {/* Client, Dec 2026: the Data Portal overview is hidden, so the explorer is the data section's only entry. */}
             <div className="nav-item">{navLink('/data-portal/explorer', 'Data Explorer', 'مستكشف البيانات')}</div>
             <div className="nav-item">{navLink('/tools', 'Tools', 'الأدوات')}</div>
@@ -558,7 +562,7 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
             <Link href="/project-development" className={pathname === '/project-development' ? 'active' : ''}>{t("Project Development and Lifecycle Support")}</Link>
           </div>
         </details>
-        <Link href={hrefFor('/knowledge-hub')} className={pathname.startsWith('/knowledge-hub') ? 'active' : ''}>{t("Knowledge Hub")}</Link>
+        <Link href={hrefFor(KNOWLEDGE_HUB)} className={pathname.startsWith('/knowledge-hub') ? 'active' : ''}>{t("Knowledge Hub")}</Link>
         {/* One destination left, so a plain link like Knowledge Hub instead of a group. */}
         <Link href="/data-portal/explorer" className={pathname === '/data-portal/explorer' ? 'active' : ''} aria-current={pathname === '/data-portal/explorer' ? 'page' : undefined}>{t("Data Explorer")}</Link>
         <Link href="/tools" className={pathname.startsWith('/tools') ? 'active' : ''}>{t("Tools")}</Link>

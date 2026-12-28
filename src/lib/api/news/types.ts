@@ -243,61 +243,66 @@ export function getBasket(key: NewsBasketKey): NewsBasket {
  * Adding a domain is an editorial decision. Open one of its articles in a
  * private window first: if it asks for payment, a subscription or a signup,
  * it does not belong here.
+ *
+ * Each address carries the name readers see. APITube supplies only the web address
+ * (client, Dec 2026), and one list means no publisher is approved without a name.
  */
-export const SOURCE_ALLOWLIST = [
-  'reuters.com',
-  'theguardian.com',
-  'iea.org',
-  'irena.org',
-  'unep.org',
-  'unfccc.int',
-  'worldbank.org',
-  'eia.gov',
-  'esa.int',
-  'europa.eu',
-  'un.org',
-  'imf.org',
-  'oecd.org',
-  'nasa.gov',
-  'noaa.gov',
+export const PUBLISHERS: Record<string, string> = {
+  'reuters.com': 'Reuters',
+  'theguardian.com': 'The Guardian',
+  'iea.org': 'IEA',
+  'irena.org': 'IRENA',
+  'unep.org': 'UNEP',
+  'unfccc.int': 'UN Climate Change',
+  'worldbank.org': 'World Bank',
+  'eia.gov': 'U.S. Energy Information Administration',
+  'esa.int': 'European Space Agency',
+  'europa.eu': 'European Union',
+  'un.org': 'United Nations',
+  'imf.org': 'IMF',
+  'oecd.org': 'OECD',
+  'nasa.gov': 'NASA',
+  'noaa.gov': 'NOAA',
   // Reviewed 19 Oct 2026 for the provider-only domain trial; destinations still
   // require an anonymous verified-open check before any article is displayed.
-  'theconversation.com',
-  'mg.co.za',
-  'bbc.co.uk',
+  'theconversation.com': 'The Conversation',
+  'mg.co.za': 'Mail & Guardian',
+  'bbc.co.uk': 'BBC',
   // Stock-reporting destinations reviewed 20 Oct 2026; each URL still needs verified_open.
-  'cnbc.com',
+  'cnbc.com': 'CNBC',
   // Recent stock reporting verified anonymously on both sites.
-  'wtop.com',
-  'newindianexpress.com',
+  'wtop.com': 'WTOP News',
+  'newindianexpress.com': 'The New Indian Express',
   // Reviewed in private browser contexts on 24 Oct 2026 for APITube sector coverage.
   // Each individual destination still needs the normal anonymous access check.
-  'myjoyonline.com',
-  'betakit.com',
-  'transportandenergy.com',
-  'agronigeria.ng',
-  'news.mongabay.com',
-  'logisticsnews.ph',
+  'myjoyonline.com': 'MyJoyOnline',
+  'betakit.com': 'BetaKit',
+  'transportandenergy.com': 'Transport + Energy',
+  'agronigeria.ng': 'AgroNigeria',
+  'news.mongabay.com': 'Mongabay',
+  'logisticsnews.ph': 'Logistics News Philippines',
   // Client, Dec 2026 (UN, international-organisation and development-bank news first).
   // Reviewed 13 Dec 2026: APITube collects them, sample articles passed the anonymous
   // access check, and live topic searches returned on-topic stories. Each article still
   // needs its own verified-open check.
-  'carbonbrief.org',
-  'pv-magazine.com',
-  'downtoearth.org.in',
-  'esgnews.com',
+  'carbonbrief.org': 'Carbon Brief',
+  'pv-magazine.com': 'pv magazine',
+  'downtoearth.org.in': 'Down To Earth',
+  'esgnews.com': 'ESG News',
   // Sector publishers for thin industry pages (user approved 15 Dec 2026). APITube collects
   // them, sample articles passed the anonymous access check, and 31-day searches with the
   // live job's settings returned usable sector stories. Most trade titles (Skift,
   // DatacenterDynamics, Mining Weekly, Becker's...) are not in APITube at all.
-  'traveltomorrow.com', // sustainable-travel news; owned by Buscardini Communications, a Brussels agency
-  'travelpress.com', // Canadian travel-trade news
-  'etc-corporate.org', // European Travel Commission (Europe's national tourism boards)
-  'canarymedia.com', // nonprofit clean-energy newsroom
-  'datacenterfrontier.com', // data-centre trade news
-  'circleofblue.org', // nonprofit water and energy journalism
-  'mining.com', // mining trade news
-];
+  'traveltomorrow.com': 'Travel Tomorrow', // sustainable-travel news; owned by Buscardini Communications, a Brussels agency
+  'travelpress.com': 'TravelPress', // Canadian travel-trade news
+  'etc-corporate.org': 'European Travel Commission', // Europe's national tourism boards
+  'canarymedia.com': 'Canary Media', // nonprofit clean-energy newsroom
+  'datacenterfrontier.com': 'Data Center Frontier', // data-centre trade news
+  'circleofblue.org': 'Circle of Blue', // nonprofit water and energy journalism
+  'mining.com': 'MINING.COM', // mining trade news
+};
+
+export const SOURCE_ALLOWLIST = Object.keys(PUBLISHERS);
 
 /** Hostname of a URL, lower-cased and without "www.". Empty string if unparseable. */
 export function hostnameOf(url: string): string {
@@ -313,9 +318,18 @@ export function hostnameOf(url: string): string {
  * passes because `europa.eu` is approved. The leading-dot check stops
  * "notreuters.com" from sneaking past a plain `endsWith`.
  */
+const approvedDomain = (domain: string) =>
+  SOURCE_ALLOWLIST.find((allowed) => domain === allowed || domain.endsWith(`.${allowed}`));
+
 export function isAllowedDomain(domain: string): boolean {
-  if (!domain) return false;
-  return SOURCE_ALLOWLIST.some((allowed) => domain === allowed || domain.endsWith(`.${allowed}`));
+  return approvedDomain(domain) !== undefined;
+}
+
+/** The name on a card: the feed's own, or the approved publisher's when the feed sent only an address. */
+export function publisherName({ publisher, domain }: Pick<NewsItem, 'publisher' | 'domain'>): string {
+  if (publisher && publisher !== domain) return publisher;
+  const approved = approvedDomain(domain);
+  return approved ? PUBLISHERS[approved] : domain;
 }
 
 /**

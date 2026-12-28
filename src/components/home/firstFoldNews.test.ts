@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import type { NewsItem } from '@/lib/api/news/types';
+import { DOMAIN_FEEDS } from '@/lib/feeds/contextual';
 import {
   buildNewsViews,
   buildMarketView,
   formatDateTimeUtc,
+  HERO_CATEGORIES,
   NEWS_FILTERS,
   selectHeroStoryGroups,
   shortTeaser,
@@ -47,6 +49,13 @@ describe('H03 filters (p. 13)', () => {
   });
 });
 
+describe('homepage tabs', () => {
+  // The Topic filter is gone, so a tab must link to the domain that shares its news.
+  it('name the matching domain page', () => {
+    for (const { key, domain } of HERO_CATEGORIES) expect(DOMAIN_FEEDS[domain]?.newsBasket).toBe(key);
+  });
+});
+
 describe('formatDateTimeUtc (p. 13: publication date/time)', () => {
   it('shows day, month, year and time, in UTC', () => {
     expect(formatDateTimeUtc('2026-09-24T21:05:00Z')).toBe('24 Sept 2026, 21:05 UTC');
@@ -83,8 +92,8 @@ describe('toCard', () => {
     expect(card.dateLabel).toMatch(/\d{4}, \d{2}:\d{2} UTC$/);
   });
 
-  it('falls back to the domain only when no publisher name exists', () => {
-    expect(toCard(item('b', 'Solar output record', { publisher: '' })).publisher).toBe('reuters.com');
+  it('names an approved publisher when the feed supplies only its web address', () => {
+    expect(toCard(item('b', 'Solar output record', { publisher: 'esgnews.com', domain: 'esgnews.com' })).publisher).toBe('ESG News');
   });
 });
 

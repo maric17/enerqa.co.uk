@@ -31,9 +31,6 @@ import { NEWS_REFRESH_SECONDS } from './schedule';
 
 const ENDPOINT = 'https://newsdata.io/api/1/latest';
 
-/** p. 210: free plan, 12-hour delay. Both facts are shown to the reader. */
-export const NEWSDATA_DELAY_HOURS = 12;
-
 /** p. 210 suggests a shared refresh every 2 hours. */
 const REVALIDATE_SECONDS = 7200;
 

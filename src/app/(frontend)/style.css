@@ -3029,8 +3029,6 @@ body[data-lang="ar"] .deliv li { padding-inline-start: 0; padding-inline-end: 20
 .home-hero-teaser { max-width: 90ch; margin: 18px 0 0; padding-left: 18px; border-left: 2px solid #48e0c0; color: #e1edf2; font-size: 16px; line-height: 1.5; }
 .home-hero-source { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; color: #e1edf2; font-size: 12px; line-height: 1.5; }
 .home-hero-source > span { font-weight: 650; }
-.home-hero-attribution { margin: 6px 0 0; color: #bdccd5; font-size: 11px; line-height: 1.5; }
-.home-hero-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .home-news-credit { padding-block: 12px; color: var(--ink-soft); font-size: 13px; }
 .home-news-credit p { margin: 0; }
 .home-news-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -3129,7 +3127,6 @@ body[data-lang="ar"] .deliv li { padding-inline-start: 0; padding-inline-end: 20
   .home-hero-story h2 { font-size: clamp(22px, 5.5vw, 28px); }
   .home-hero-teaser { margin-top: 12px; padding-left: 12px; font-size: 13px; line-height: 1.45; }
   .home-hero-source { margin-top: 12px; font-size: 11px; gap: 2px 12px; }
-  .home-hero-attribution { font-size: 10px; }
   .home-hero-footer { margin-top: 20px; gap: 14px; }
   .home-hero-categories { gap: 20px; }
   .home-hero-category { flex-basis: 145px; }
@@ -3204,7 +3201,6 @@ body[data-lang="ar"] .deliv li { padding-inline-start: 0; padding-inline-end: 20
 .market-commentary-story h3 a { color: var(--ink); text-decoration: none; }
 .market-commentary-story h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .market-commentary-story h3 svg { display: inline; width: 12px; height: 12px; margin-inline-start: 4px; }
-.market-commentary-retrieved { margin: 6px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.4; }
 .market-commentary-empty { display: flex; flex-direction: column; justify-content: center; min-height: 112px; color: var(--ink-soft); }
 /* Beside the ring (xl), a divider separates the column from the lifecycle. */
 @media (min-width: 1280px) {

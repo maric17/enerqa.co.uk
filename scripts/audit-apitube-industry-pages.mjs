@@ -47,7 +47,6 @@ try {
             url: el.querySelector('[data-news-card]')?.href ?? null,
             publisher: el.querySelector('.home-hero-source span')?.textContent ?? null,
             publishedAt: el.querySelector('time')?.getAttribute('datetime') ?? null,
-            attribution: el.querySelector('[data-feed-attribution]')?.textContent ?? null,
           })));
         }
         if (count) await segments.first().click();
@@ -65,8 +64,7 @@ try {
         assert.equal(record.status, 200);
         assert.equal(count, placement.count, 'Visible slideshow count must match the saved industry feed.');
         assert.equal(state.overflow, false);
-        assert.ok(stories.every(story => placement.articles.some(article => article.url === story.url)
-          && story.attribution?.includes('Via APITube')));
+        assert.ok(stories.every(story => placement.articles.some(article => article.url === story.url)));
         assert.equal(new URL(state.viewAllHref, origin).searchParams.get('industry'), placement.slug);
         assert.equal(new URL(state.viewAllHref, origin).searchParams.get('type'), 'news');
         assert.ok(!process.env.API_TUBE_API_KEY || !(await page.content()).includes(process.env.API_TUBE_API_KEY));

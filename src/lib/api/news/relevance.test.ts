@@ -3,6 +3,7 @@ import {
   matchesBasket,
   getBasket,
   isAllowedDomain,
+  publisherName,
   normaliseUrl,
   isPlausibleDate,
   applyGate,
@@ -183,5 +184,21 @@ describe('post-ingestion gate', () => {
 
     const gated = applyGate(items, { maxPerPublisher: 2 });
     expect(gated.map((i) => i.title)).toEqual(['One', 'Two']);
+  });
+});
+
+// Client, Dec 2026: "does the website of the original publisher has to be there?"
+// APITube supplies only the web address, so cards look up the approved publisher's name.
+describe('publisherName', () => {
+  it('replaces a web address with the approved publisher name, including on its subdomains', () => {
+    expect(publisherName({ publisher: 'esgnews.com', domain: 'esgnews.com' })).toBe('ESG News');
+    expect(publisherName({ publisher: 'news.un.org', domain: 'news.un.org' })).toBe('United Nations');
+    expect(publisherName({ publisher: '', domain: 'unfccc.int' })).toBe('UN Climate Change');
+  });
+
+  it('keeps a real name from the feed, and shows the address only when no name is known', () => {
+    expect(publisherName({ publisher: 'European Environment Agency', domain: 'eea.europa.eu' })).toBe('European Environment Agency');
+    expect(publisherName({ publisher: 'example.org', domain: 'example.org' })).toBe('example.org');
+    expect(publisherName({ publisher: 'notreuters.com', domain: 'notreuters.com' })).toBe('notreuters.com');
   });
 });
