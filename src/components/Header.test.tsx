@@ -48,6 +48,13 @@ describe('Header navigation (p. 7)', () => {
     expect(labels).toEqual(['Home', 'Domains and Industries', 'Knowledge Hub', 'Data Explorer', 'Tools', 'About'])
   })
 
+  it('gives every menu item an Arabic label, so none is blank on Arabic pages', () => {
+    const { container } = render(<LanguageProvider language="ar"><Header language="ar" /></LanguageProvider>)
+    const items = container.querySelectorAll('.primary-nav > .nav-item > a, .primary-nav > .nav-item > button')
+    expect([...items].map((el) => el.querySelector('.ar')?.textContent))
+      .toEqual(['الرئيسية', 'المجالات والصناعات', 'مركز المعرفة', 'مستكشف البيانات', 'الأدوات', 'من نحن'])
+  })
+
   it('puts no heading before the page H1 (the Featured card used an <h5>)', () => {
     const { container } = renderHeader()
     expect(container.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull()

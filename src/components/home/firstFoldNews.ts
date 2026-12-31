@@ -4,7 +4,7 @@ import { applyGate, byNewest, getBasket, matchesBasket, NEWS_BASKETS, newsImageU
 import { priorityFirst } from '@/lib/api/news/priority';
 
 /**
- * Pure helpers behind H03 Global News and H04 Major Markets (p. 13).
+ * Pure helpers behind H03 Global Updates and H04 Major Markets (p. 13).
  *
  * Kept free of React and of any provider call so the filtering and labelling
  * rules can be unit-tested, and so the client panel only ever receives plain,
@@ -66,10 +66,12 @@ export function formatDateTimeUtc(iso: string | null): string | null {
 /**
  * "Short teaser only" (p. 13, 226). The CSS clamp limits what is shown; this
  * also stops a long licensed description being shipped in full. Cuts on a word
- * boundary and never rewrites the publisher's words.
+ * boundary and never rewrites the publisher's words. Some publishers (ESG News) send
+ * a bullet list as one run of text, so its title goes and "2050:Sanoma" gets its space back.
  */
 export function shortTeaser(summary: string | null, max = 180): string | null {
-  const text = summary?.replace(/\s+/g, ' ').trim();
+  const text = summary?.replace(/\s+/g, ' ').trim()
+    .replace(/^Highlights (?=[A-Z0-9][^.:]{0,60}:)/, '').replace(/:(?=[A-Z])/g, ': ');
   if (!text) return null;
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
@@ -128,7 +130,7 @@ export function buildNewsViews(
 /**
  * The same story can legitimately match All and Business and Finance. Showing it
  * in both panels on one screen looks like a bug, so Major Markets skips anything
- * the default Global News view already shows.
+ * the hero's Global Updates already show.
  */
 export function withoutShown(items: NewsItem[], shown: NewsItem[], limit: number): NewsItem[] {
   const shownIds = new Set(shown.map((item) => item.id));
@@ -173,27 +175,24 @@ export const HERO_CATEGORIES: { key: HeroCategoryKey; label: string; domain: str
   { key: 'business', label: 'Sustainable Business, ESG & Finance', domain: 'sustainable-business-esg-finance' },
 ];
 
-/** Reuse the saved feed and its access gates; selecting slides costs no API calls. */
-export function selectHeroStories(pool: NewsItem[]): (NewsItem | null)[] {
+/**
+ * Up to three stories per domain, from the saved feed and its access gates, so it costs no API calls.
+ * The client's preferred organisations and research lead (priority.ts), then newest.
+ *
+ * A story that fits two domains appears once (client, 30 Dec 2026). The domain with the fewest
+ * stories chooses first, because it may have only three; a busier domain has others to show.
+ */
+export function selectHeroStoryGroups(pool: NewsItem[], limit = 3): NewsItem[][] {
   // A publisher's climate stories must not consume its energy or finance slots.
   const eligible = applyGate([...pool].sort(byNewest), { maxPerPublisher: Infinity });
-  return HERO_CATEGORIES.map(category => {
-    // Client, Dec 2026: UN, international-organisation, development-bank and research
-    // stories lead (priority.ts). A story may lead two relevant domains.
-    const matches = priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(category.key))));
-    return matches[0] ?? null;
-  });
-}
-
-/** Keep each domain's lead, then add up to two distinct relevant articles. */
-export function selectHeroStoryGroups(pool: NewsItem[], limit = 3): NewsItem[][] {
-  const leads = selectHeroStories(pool);
-  const eligible = applyGate([...pool].sort(byNewest), { maxPerPublisher: Infinity });
-  return HERO_CATEGORIES.map((category, index) => {
-    const matches = priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(category.key))));
-    const lead = leads[index];
-    return mixPublishers(lead ? [lead, ...matches.filter(item => item.id !== lead.id)] : matches, limit);
-  });
+  const matches = HERO_CATEGORIES.map(({ key }) => priorityFirst(eligible.filter(item => matchesBasket(item, getBasket(key)))));
+  const groups: NewsItem[][] = HERO_CATEGORIES.map(() => []);
+  const fewestFirst = matches.map((_, index) => index).sort((a, b) => matches[a].length - matches[b].length);
+  for (const index of fewestFirst) {
+    const shown = groups.flat();
+    groups[index] = mixPublishers(matches[index].filter(item => !shown.includes(item)), limit);
+  }
+  return groups;
 }
 
 /** A story this recent can take a place from a publisher's third story. */

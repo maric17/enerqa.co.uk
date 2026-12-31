@@ -322,6 +322,8 @@ const arabic: Readonly<Record<string, string>> = {
   "All Rights Reserved. Company number": "جميع الحقوق محفوظة. رقم الشركة",
   "Loading the latest headlines…": "جارٍ تحميل أحدث العناوين…",
   "View All News": "عرض كل الأخبار",
+  "Global Updates": "المستجدات العالمية",
+  "View all": "عرض الكل",
   "Previous headline": "العنوان السابق",
   "Next headline": "العنوان التالي",
   "Pause slideshow": "إيقاف العرض مؤقتاً",

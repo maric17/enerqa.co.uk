@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchNews, PAGE_NEWS_PROVIDERS, type NewsItem, type NewsResult } from '@/lib/api/news';
 import { FeedsBody, FeedsFallback } from './FirstFoldFeeds';
-import { HERO_CATEGORIES, selectHeroStories, selectHeroStoryGroups } from './firstFoldNews';
+import { HERO_CATEGORIES, selectHeroStoryGroups } from './firstFoldNews';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
@@ -35,16 +35,7 @@ describe('hero saved-feed integration', () => {
     }));
     const energy = { ...item('energy', 'Solar electricity investment grows'),
       publishedAt: new Date(Date.now() - 2 * 3600_000).toISOString() };
-    expect(selectHeroStories([...climate, energy])[1]?.id).toBe(energy.id);
     expect(selectHeroStoryGroups([...climate, energy])[1].map(story => story.id)).toEqual([energy.id]);
-  });
-
-  it('keeps the newest relevant story first even when it also leads another domain', () => {
-    const newest = { ...item('new', 'Climate emissions from solar electricity fall'), publishedAt: new Date().toISOString() };
-    const old = { ...item('old', 'Solar electricity expansion'), publishedAt: new Date(Date.now() - 5 * 86400000).toISOString() };
-    const leads = selectHeroStories([old, newest]);
-    expect(leads[0]?.id).toBe(newest.id);
-    expect(leads[1]?.id).toBe(newest.id);
   });
 
   it('keeps up to three distinct stories per domain without padding missing coverage', () => {
@@ -54,6 +45,7 @@ describe('hero saved-feed integration', () => {
     expect(new Set(groups[0].map(article => article.url)).size).toBe(3);
     expect(groups[1]).toEqual([]);
   });
+
   it('selects one relevant story per domain without adding Markets to the hero', async () => {
     const stories = [item('c', 'Climate adaptation plan agreed'), item('e', 'Solar energy output record'),
       item('n', 'Forest biodiversity loss slows'), item('b', 'Green bond investment grows'), item('m', 'Energy prices climb')];
@@ -62,7 +54,7 @@ describe('hero saved-feed integration', () => {
     expect(fetchNews).toHaveBeenNthCalledWith(1, 'all', 500, { maxPerPublisher: 500, providers: PAGE_NEWS_PROVIDERS });
     for (let index = 0; index < HERO_CATEGORIES.length; index++) {
       fireEvent.click(screen.getByRole('button', { name: HERO_CATEGORIES[index].label }));
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
       expect(screen.getByRole('heading', { name: stories[index].title })).toBeInTheDocument();
     }
     expect(fetchNews).toHaveBeenCalledTimes(1);
@@ -72,7 +64,15 @@ describe('hero saved-feed integration', () => {
   it('does not let one publisher cap leave the later domains empty', () => {
     const stories = [item('c', 'Climate adaptation plan agreed'), item('e', 'Solar energy output record'),
       item('n', 'Forest biodiversity loss slows'), item('b', 'Green bond investment grows')];
-    expect(selectHeroStories(stories).slice(0, 4).map(story => story?.id)).toEqual(['c', 'e', 'n', 'b']);
+    expect(selectHeroStoryGroups(stories).map(group => group[0]?.id)).toEqual(['c', 'e', 'n', 'b']);
+  });
+
+  it('sends a teaser that fits two lines, so it ends on a whole word', async () => {
+    vi.mocked(fetchNews).mockResolvedValueOnce(result([{ ...item('c', 'Climate adaptation plan agreed'), summary: 'Governments agreed a plan. '.repeat(12) }]));
+    render(await FeedsBody());
+    const teaser = screen.getByText(/^Governments agreed/).textContent!;
+    expect(teaser.length).toBeLessThanOrEqual(141);
+    expect(teaser).toMatch(/ (Governments|agreed|a|plan)…$/);
   });
 
   it('distinguishes an empty answered feed from an outage', async () => {
@@ -84,7 +84,7 @@ describe('hero saved-feed integration', () => {
 
   it('rejects disallowed publishers and irrelevant stories before selecting hero images', () => {
     const unsafe = { ...item('blocked', 'Climate adaptation plan agreed'), domain: 'unknown.example' };
-    expect(selectHeroStories([unsafe, item('sport', 'Team wins football final')])).toEqual([null, null, null, null]);
+    expect(selectHeroStoryGroups([unsafe, item('sport', 'Team wins football final')])).toEqual([[], [], [], []]);
   });
 
   it('keeps category positions and a loading message before the database answers', () => {

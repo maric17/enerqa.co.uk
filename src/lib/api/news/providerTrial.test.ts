@@ -8,7 +8,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { fail, ok } from '../core/types';
 import { STOCK_MARKET_QUERIES } from './markets';
 import { THE_NEWS_API_TOPIC_QUERIES, type NewsItem } from './types';
-import { selectHeroStories } from '../../../components/home/firstFoldNews';
+import { selectHeroStoryGroups } from '../../../components/home/firstFoldNews';
 import { DOMAIN_FEEDS, INDUSTRY_FEEDS, newsPhrases } from '../../feeds/contextual';
 
 // Retain coverage of the previous trial independently of the active branch policy.
@@ -101,7 +101,8 @@ it('shows newer relevant reporting before an older direct discovery without losi
   const pollution = { ...article('thenewsapi'), id: 'pollution', title: 'River fuel pollution spreads',
     url: 'https://www.bbc.co.uk/news/pollution', domain: 'bbc.co.uk', matchedQueries: [THE_NEWS_API_TOPIC_QUERIES.environment] };
   vi.mocked(readNewsStore).mockResolvedValue({ available: true, state: {}, items: [pollution, solar] });
-  expect(selectHeroStories([pollution, solar])[1]?.title).toBe(pollution.title);
+  // The homepage hero shows each article once, each under a domain it fits.
+  expect(selectHeroStoryGroups([pollution, solar]).map(group => group.map(story => story.title))).toEqual([[], [solar.title], [pollution.title], []]);
   const domain = await fetchNewsForKeywords(['solar', 'fuel'], 1, { basket: 'energy' });
   expect(domain.items[0].title).toBe(pollution.title);
   expect((await fetchNews()).items).toHaveLength(2);

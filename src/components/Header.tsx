@@ -352,7 +352,7 @@ export function Header({ language = 'en' }: { language?: SiteLanguage } = {}) {
           {/* p. 7: six primary links across the centre, starting with the short
               label Home. */}
           <nav className="primary-nav" aria-label={t("Main")}>
-            <div className="nav-item">{navLink('/', 'Home')}</div>
+            <div className="nav-item">{navLink('/', 'Home', 'الرئيسية')}</div>
             <div className={`nav-item nav-item-static ${activeMegaMenu === 'domains' ? 'mega-open' : ''}`} {...megaItemProps('domains')}>
               <button
                 {...megaTriggerProps('domains')}

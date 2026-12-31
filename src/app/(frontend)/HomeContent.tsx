@@ -23,7 +23,7 @@ import { PAGE_NEWS_PROVIDERS } from '@/lib/api/news/policy'
  *
  * H01 Project Development for a Sustainable Future  -> Hero
  * H02 Ask Explore Discover                          -> Hero (search + chips)
- * H03 Global News                                   -> FirstFoldFeeds
+ * H03 Global Updates (was Global News)              -> FirstFoldFeeds
  * H04 Major Markets                                 -> MajorMarkets (inside H06)
  * H05 Explore Our Domains                           -> TransitionPriorities
  * H06 Project Development and Lifecycle Support     -> Lifecycle
@@ -34,8 +34,10 @@ import { PAGE_NEWS_PROVIDERS } from '@/lib/api/news/policy'
  * H11 About Enerqa                                  -> AboutEnerqa
  * H12 Stay Informed / H13 Discuss Your Project      -> ContactCTA (H12 first)
  *
- * October 18 direction replaces the compact first fold with a full-screen
- * editorial hero. H03 has four domain slides.
+ * Client, 30 December 2026: the hero has a plain background. H03 is a block below
+ * the search: up to three stories per domain, a photo in its true colours that fades
+ * out behind the words, and the four domain tabs. This replaces the full-screen photo
+ * of October 18.
  *
  * Client, December 2026: H06 moves up to the second section, and H04 becomes
  * a small column on its right with its cards stacked. H07 stays after H05.
@@ -53,7 +55,7 @@ export async function HomeContent({ language = 'en' }: { language?: SiteLanguage
   return (
     <>
       <Hero language={language}>
-        {/* One saved headline per domain. */}
+        {/* Up to three saved stories per domain. */}
         <FirstFoldFeeds language={language} />
       </Hero>
       {/* Credit the configured feed below the banner, away from the headlines. */}
