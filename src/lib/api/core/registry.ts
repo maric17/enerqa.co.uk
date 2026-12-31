@@ -392,7 +392,7 @@ export const PROVIDERS: Record<ProviderId, ProviderRecord> = {
   openai: {
     id: 'openai',
     name: 'OpenAI',
-    purpose: 'AI Search Backend using Responses API (gpt-5.6-terra).',
+    purpose: 'Relevance review of news items (gpt-5.6-terra).',
     homepage: 'https://openai.com/',
     docsUrl: 'https://platform.openai.com/docs/api-reference/responses',
     licence: 'Launch approval pending',
@@ -401,13 +401,13 @@ export const PROVIDERS: Record<ProviderId, ProviderRecord> = {
     keyEnvVar: 'OPENAI_API_KEY',
     revalidate: 0,
     publishedLimits: 'Standard OpenAI tier limits apply.',
-    // Off (owner, 26 Sep 2026) until the AI Search handoff's Phase 0 sign-offs
-    // exist and Phase 1 works - see docs/AI-SEARCH-TASKS.md. While off,
-    // /api/ai-search returns 503 before any paid call, and /search shows its
-    // failure text above the keyword results.
+    // This flag belongs to the news review only (news/editorial.ts). The AI chat
+    // on /search has its own switch, budget and limits: ai-search/config.ts.
+    // Keep it off, so adding the OpenAI key for the chat never starts paid news
+    // reviews and never lists OpenAI on the public Sources page.
     enabled: false,
     accessReviewedOn: '2026-09-26',
-    note: 'AI Search (Responses API, gpt-5.6-terra). Switched off 26 Sep 2026 pending Phase 0: budget B, approved catalogue and URL registry.',
+    note: 'News review only, switched off 26 Sep 2026. The AI chat does not use this record: see docs/AI_SEARCH_RUNBOOK.md.',
   },
 };
 

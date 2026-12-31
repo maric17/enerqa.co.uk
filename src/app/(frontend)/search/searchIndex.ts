@@ -207,9 +207,9 @@ export function usableText(text: string | null | undefined): string | undefined 
 }
 
 /** Reads the `q` search param safely: first value, trimmed, length-capped. */
-export function readQuery(q: string | string[] | undefined): string {
+export function readQuery(q: string | string[] | undefined, limit = 300): string {
   const v = Array.isArray(q) ? q[0] : q;
-  return (v ?? '').trim().slice(0, 300);
+  return (v ?? '').trim().slice(0, limit);
 }
 
 export type SearchOutcome =

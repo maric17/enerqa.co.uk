@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NewsItem } from './types';
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), reserve: vi.fn(), enabled: true, releaseReady: true }));
+const mocks = vi.hoisted(() => ({ create: vi.fn(), reserve: vi.fn(), enabled: true }));
 vi.mock('openai', () => ({ default: class { responses = { create: mocks.create }; } }));
 vi.mock('../core/registry', () => ({ providerEnabled: () => mocks.enabled }));
 vi.mock('../core/storage', () => ({ reserveRequest: mocks.reserve }));
-vi.mock('../ai-search/config', () => ({ AI_SEARCH_CONFIG: { get releaseReady() { return mocks.releaseReady; }, answerModel: 'configured-model' } }));
 
 import { parseEditorialVerdicts, reviewNewsItems, type EditorialStats } from './editorial';
 import { hasEditorialApproval, matchesBasket, getBasket } from './types';
@@ -20,7 +19,7 @@ const verdict = (over = {}) => ({ index: 0, relevant: true, confidence: 0.98, to
 const respond = (verdicts: unknown[]) => mocks.create.mockResolvedValue({ status: 'completed', output_text: JSON.stringify({ verdicts }) });
 
 beforeEach(() => {
-  vi.resetAllMocks(); mocks.enabled = true; mocks.releaseReady = true;
+  vi.resetAllMocks(); mocks.enabled = true;
   mocks.reserve.mockResolvedValue(null);
   vi.stubEnv('OPENAI_API_KEY', 'test-key'); vi.stubEnv('NEWS_EDITORIAL_REVIEW_ENABLED', 'true');
 });
@@ -35,7 +34,7 @@ describe('meaning-based news review', () => {
     expect(matchesBasket(reviewed, getBasket('energy'))).toBe(true);
     expect(matchesBasket(reviewed, getBasket('business'))).toBe(false);
     expect(counters).toMatchObject({ approved: 1, pending: 0, issue: null });
-    expect(mocks.create.mock.calls[0][0]).toMatchObject({ store: false, model: 'configured-model', text: { format: { strict: true } } });
+    expect(mocks.create.mock.calls[0][0]).toMatchObject({ store: false, model: 'gpt-5.6-terra', text: { format: { strict: true } } });
     expect(hasEditorialApproval({ ...reviewed, summary: 'The article was changed.' })).toBe(false);
     // Identical text reuses its saved review and does not buy another model call.
     await reviewNewsItems([reviewed], stats());
@@ -68,7 +67,7 @@ describe('meaning-based news review', () => {
   });
 
   it('keeps scheduled news review independent of the public AI-search release', async () => {
-    mocks.releaseReady = false; respond([verdict()]);
+    vi.stubEnv('AI_SEARCH_ENABLED', ''); respond([verdict()]);
     const [item] = await reviewNewsItems([article('Solar investment grows')], stats());
     expect(hasEditorialApproval(item)).toBe(true);
   });

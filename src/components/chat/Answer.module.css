@@ -1,0 +1,34 @@
+/* The site's base styles remove bullets and paragraph gaps, so the text of an answer needs its own. */
+.answer { max-width: 72ch; line-height: 1.7; overflow-wrap: break-word; }
+.answer > * + * { margin-top: 0.9em; }
+
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer :is(ul, ol) { padding-inline-start: 1.5em; }
+.answer li + li, .answer li > :is(ul, ol, p) + * { margin-top: 0.4em; }
+.answer li::marker { color: var(--ink-muted); }
+
+.answer :is(h4, h5) { margin-top: 1.5em; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
+.answer h4 { font-size: 1.0625em; }
+.answer > :first-child { margin-top: 0; }
+
+.answer blockquote { padding-inline-start: 1em; border-inline-start: 2px solid var(--line); color: var(--ink-soft); }
+.answer hr { border: 0; border-top: 1px solid var(--line); }
+
+.answer code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--paper-alt); font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
+.answer pre { overflow-x: auto; padding: 1em; border-radius: var(--r-sm); background: var(--paper-alt); line-height: 1.55; }
+.answer pre code { padding: 0; background: none; }
+
+.scroll { overflow-x: auto; }
+.answer table { border-collapse: collapse; font-size: 0.9375em; line-height: 1.5; }
+.answer :is(th, td) { padding: 0.6em 1em 0.6em 0; border-bottom: 1px solid rgb(8 44 69 / 0.16); text-align: start; vertical-align: top; }
+.answer[dir='rtl'] :is(th, td) { padding: 0.6em 0 0.6em 1em; }
+.answer th { font-weight: 700; }
+
+/* A citation sits inside the sentence: small, quiet, and in one piece unless its name is longer than the line. */
+.citation {
+  display: inline-block; padding: 0.15em 0.55em; border-radius: 0.9em; line-height: 1.5;
+  background: rgb(0 122 117 / 0.09); color: var(--green-deep);
+  font-size: 0.78em; font-weight: 600; overflow-wrap: anywhere;
+}
+.citation:hover { text-decoration: underline; }

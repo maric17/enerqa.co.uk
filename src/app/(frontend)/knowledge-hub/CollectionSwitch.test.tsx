@@ -18,3 +18,8 @@ it('names both collections in the introduction, in the same order', () => {
   render(<CollectionSwitch active="publications" />);
   expect(screen.getByText(/contains two collections: Global Intelligence and Enerqa Publications\./)).toBeInTheDocument();
 });
+
+it('is marked, so the chat bubble in the corner does not cover it', () => {
+  render(<CollectionSwitch active="publications" />);
+  expect(screen.getByRole('navigation', { name: 'Knowledge Hub collections' })).toHaveAttribute('data-keep-clear');
+});

@@ -5,6 +5,7 @@ import './(frontend)/style.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LanguageProvider } from '@/components/LanguageProvider';
+import { SiteChat } from '@/components/chat/SiteChat';
 import NotFound from './(frontend)/not-found';
 
 // A URL that matches no route at all. The app has two root layouts
@@ -37,6 +38,7 @@ export default function GlobalNotFound() {
             <NotFound />
           </main>
           <Footer />
+          <SiteChat />
         </LanguageProvider>
       </body>
     </html>

@@ -4,6 +4,7 @@ import "./style.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SiteChat } from "@/components/chat/SiteChat";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { WebsiteAnalytics } from '@/components/WebsiteAnalytics';
 import { COMPANY } from '@/lib/content/company';
@@ -62,6 +63,7 @@ export function WebsiteLayout({
               {children}
             </main>
             <Footer language={language} />
+            <SiteChat />
             {/* Q10: activation also needs approved policy text and a deployed self-hosted instance. */}
             {process.env.ANALYTICS_RELEASE_READY === 'true' && <WebsiteAnalytics scriptUrl={process.env.UMAMI_SCRIPT_URL} websiteId={process.env.UMAMI_WEBSITE_ID} />}
           </SmoothScroll>
