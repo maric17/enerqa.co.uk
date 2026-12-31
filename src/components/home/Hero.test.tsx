@@ -12,7 +12,21 @@ describe('hero search', () => {
     render(<Hero><div>Saved news</div></Hero>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Project Development for a Sustainable Future');
     expect(screen.getByRole('textbox', { name: 'Ask a question or explore a topic' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled();
+  });
+
+  it('puts the cursor in the box when Ask is pressed with nothing typed', () => {
+    render(<Hero />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  // Client, 30 Dec 2026: a plain background with the Enerqa sphere, "very faint", behind the title and search.
+  it('draws the seven-band Enerqa planet as decoration only', () => {
+    const { container } = render(<Hero />);
+    const planet = container.querySelector('svg.home-hero-planet')!;
+    expect(planet.querySelectorAll('path')).toHaveLength(7);
+    expect(planet).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('trims and encodes a search, then prevents duplicate submissions', () => {

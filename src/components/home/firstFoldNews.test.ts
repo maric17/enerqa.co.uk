@@ -79,6 +79,14 @@ describe('shortTeaser (p. 13: short teaser only)', () => {
     expect(out.endsWith('word…')).toBe(true);
   });
 
+  // ESG News sends its bullet list as one run of text: the list's title, then each point stuck to its label.
+  it('drops a list title and restores the missing space, without changing the publisher’s words', () => {
+    expect(shortTeaser('Highlights 90% cut by 2050:Sanoma targets net zero.')).toBe('90% cut by 2050: Sanoma targets net zero.');
+    expect(shortTeaser('Highlights Memorandum signed: China’s ministry signed.')).toBe('Memorandum signed: China’s ministry signed.');
+    expect(shortTeaser('Highlights of the summit include a new fund.')).toBe('Highlights of the summit include a new fund.');
+    expect(shortTeaser('The ratio is 3:2 and trading opens at 10:30.')).toBe('The ratio is 3:2 and trading opens at 10:30.');
+  });
+
   it('returns null for a missing or blank description', () => {
     expect(shortTeaser(null)).toBeNull();
     expect(shortTeaser('   ')).toBeNull();
@@ -203,24 +211,25 @@ describe('homepage tabs put the client\'s priority stories first', () => {
   });
 });
 
+// A story from a given approved publisher, published `hours` ago.
+const from = (domain: string, title: string, hours: number) => item(title, title,
+  { id: `https://${domain}/${title}`, url: `https://${domain}/${title}`, domain, publisher: domain, publishedAt: hoursAgo(hours) });
+
 // 17 Dec 2026: ESG News publishes several climate stories a day, so without a limit it would
 // fill whole tabs. In a replay of 13–17 Dec, one publisher filled the Climate tab in 13 of 24 runs.
 describe('homepage tabs mix publishers', () => {
   const climateTab = (pool: NewsItem[]) => selectHeroStoryGroups(pool)[0].map((story) => story.title);
-  // A climate story from a given approved publisher, published `hours` ago.
-  const from = (domain: string, title: string, hours: number) => item(title, title,
-    { id: `https://${domain}/${title}`, url: `https://${domain}/${title}`, domain, publisher: domain, publishedAt: hoursAgo(hours) });
 
   it('shows at most two stories from one publisher when another publisher has recent news', () => {
     const pool = [
       from('esgnews.com', 'Climate change: Holcim wins carbon contract', 1),
-      from('esgnews.com', 'Climate change: banks rethink nature finance', 2),
-      from('esgnews.com', 'Climate change: insurers price heat risk', 3),
+      from('esgnews.com', 'Climate change hits farmers', 2),
+      from('esgnews.com', 'Climate change drives record heat in Spain', 3),
       from('carbonbrief.org', 'Climate change will drive mass coral bleaching', 30),
     ];
     expect(climateTab(pool)).toEqual([
       'Climate change: Holcim wins carbon contract',
-      'Climate change: banks rethink nature finance',
+      'Climate change hits farmers',
       'Climate change will drive mass coral bleaching',
     ]);
   });
@@ -228,8 +237,8 @@ describe('homepage tabs mix publishers', () => {
   it('fills the tab from one publisher rather than reach back for old news', () => {
     const pool = [
       from('esgnews.com', 'Climate change: Holcim wins carbon contract', 1),
-      from('esgnews.com', 'Climate change: banks rethink nature finance', 2),
-      from('esgnews.com', 'Climate change: insurers price heat risk', 3),
+      from('esgnews.com', 'Climate change hits farmers', 2),
+      from('esgnews.com', 'Climate change drives record heat in Spain', 3),
       from('carbonbrief.org', 'Climate change will drive mass coral bleaching', 24 * 5),
     ];
     expect(climateTab(pool)).toHaveLength(3);
@@ -237,3 +246,25 @@ describe('homepage tabs mix publishers', () => {
   });
 });
 
+// Client, 30 Dec 2026: the same story was showing under two domains.
+describe('homepage tabs never repeat a story', () => {
+  const tabs = (pool: NewsItem[]) => selectHeroStoryGroups(pool).map(group => group.map(story => story.title));
+  const climate = [from('carbonbrief.org', 'Climate adaptation plan agreed', 5), from('carbonbrief.org', 'Climate change hits farmers', 6),
+    from('esgnews.com', 'Climate change drives record heat in Spain', 7)];
+  const pact = from('esgnews.com', 'Bank of China Signs Climate Finance Pact', 1); // fits Climate and Business
+
+  it('gives a story that fits two domains to the one with fewer stories', () => {
+    expect(tabs([pact, ...climate])).toEqual([climate.map(story => story.title), [], [], [pact.title]]);
+  });
+
+  // The live site on 31 Dec 2026: Business had three stories, and two of them also fit busier domains.
+  it('leaves a domain that has only three stories all of them', () => {
+    const plant = from('esgnews.com', 'Green bond funds solar electricity plant', 2); // fits Energy and Business
+    const bond = from('esgnews.com', 'Green bond market expands', 90);
+    const energy = [from('pv-magazine.com', 'Solar electricity output hits a record', 8), from('pv-magazine.com', 'Wind turbine orders rise', 9),
+      from('carbonbrief.org', 'Wind electricity output doubles', 10)];
+    expect(tabs([pact, plant, bond, ...climate, ...energy])).toEqual([
+      climate.map(story => story.title), energy.map(story => story.title), [], [pact.title, plant.title, bond.title],
+    ]);
+  });
+});
