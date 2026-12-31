@@ -32,7 +32,8 @@ export function CollectionSwitch({ active, language = 'en' }: { active: (typeof 
               {t("Knowledge Hub contains two collections: Global Intelligence and Enerqa Publications. Each has its own searchable results and filters.")}
             </p>
           </div>
-          <nav aria-label={t('Knowledge Hub collections')}>
+          {/* data-keep-clear: the chat bubble in the corner stands above this switch instead of on it. */}
+          <nav aria-label={t('Knowledge Hub collections')} data-keep-clear>
             <ul className="m-0 flex list-none gap-1.5 rounded-xl bg-[var(--color-paper-alt)] p-1.5">
               {COLLECTIONS.map((c) => {
                 const isActive = c.key === active;

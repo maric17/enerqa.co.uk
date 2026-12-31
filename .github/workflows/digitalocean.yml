@@ -99,6 +99,9 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           chmod 600 "$key"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          # Ask "still there?" every 15 seconds. A connection that dies halfway then fails in about a minute;
+          # without this, the release of 31 Dec 2026 waited in silence until the 30-minute limit.
           ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$RUNNER_TEMP/enerqa-known-hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
             enerqa-deploy@165.22.22.253 < "$RUNNER_TEMP/enerqa-release.tar.gz"

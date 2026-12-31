@@ -19,7 +19,7 @@ import { SITE_INDEX } from './siteIndex';
  * p. 227: "Test general queries unrelated to Enerqa, relevant project
  * questions, ambiguous terminology, Arabic queries, conflicting sources and
  * retrieval failures." These cover the keyword half of search; the AI half is
- * in aiAnswer.test.ts.
+ * in src/lib/api/ai-search.
  */
 
 // A small index shaped like the real one: the static hub pages plus one record

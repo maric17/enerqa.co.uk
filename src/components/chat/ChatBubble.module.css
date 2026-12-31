@@ -1,0 +1,78 @@
+/* The bubble is the Enerqa planet in a speech bubble. It and its window use logical sides, so they stand on the
+   right in English and on the left in Arabic. */
+.bubble {
+  position: fixed; inset-block-end: 20px; inset-inline-end: 20px;
+  z-index: 90; /* above the page; below the header (100), the search window (200) and the phone menu (210) */
+  display: flex; align-items: center; height: 60px; padding: 0 8px;
+  border: 2px solid var(--paper); border-radius: 30px; /* the line keeps its shape visible on the navy footer */
+  background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600;
+  box-shadow: 0 10px 30px rgb(8 44 69 / 0.3); transition: background 0.2s, margin 0.35s var(--ease);
+  animation: arrive 0.3s var(--ease);
+}
+.bubble:hover { background: var(--ink-soft); }
+.icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
+.icon > * { grid-area: 1 / 1; }
+.icon > img { position: relative; margin-top: -4px; } /* positioned, or the turned speech bubble would hide it in Arabic */
+.speech:dir(rtl) { transform: scaleX(-1); } /* its tail points into the page; the planet is a logo and never turns */
+.label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; transition: max-width 0.35s var(--ease), margin 0.35s var(--ease), opacity 0.2s; }
+.bubble:is([data-words='true'], :hover, :focus-visible) .label { max-width: 14em; margin-inline: 14px 10px; opacity: 1; }
+
+.panel {
+  position: fixed; inset: auto; inset-block-end: 20px; inset-inline-end: 20px; z-index: 90;
+  width: 400px; max-width: none; height: min(660px, calc(100dvh - var(--header-offset) - 32px)); max-height: none;
+  margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--paper); color: var(--ink); font-size: 15px;
+  box-shadow: 0 24px 64px rgb(8 44 69 / 0.3);
+}
+.panel[open] { display: flex; flex-direction: column; animation: arrive 0.25s var(--ease); }
+
+.bar { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 8px 8px 8px 16px; padding-inline: 16px 8px; background: var(--ink); color: var(--paper); --focus-color: var(--green); }
+.title { flex: 1; min-width: 0; margin-inline-start: 8px; font-size: 16px; line-height: 1.4; letter-spacing: 0; outline: none; }
+.control { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; color: rgb(255 255 255 / 0.8); transition: background 0.2s, color 0.2s; }
+.control:hover { background: rgb(255 255 255 / 0.12); color: var(--paper); }
+
+.list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px; container-type: inline-size; }
+.turn { padding-bottom: 28px; }
+.turn:last-of-type { min-height: calc(100% - 24px); } /* with .clear, enough room to move the newest question to the top */
+.question { width: fit-content; max-width: 88%; margin: 0 0 18px; margin-inline-start: auto; padding: 9px 15px; border-radius: 18px; border-end-end-radius: 5px; background: var(--ink); color: var(--paper); }
+.question h3 { font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clear { display: block; height: 24px; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.foot { flex-shrink: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+.form { padding: 4px; padding-inline-start: 16px; border: 1px solid var(--ink-muted); border-radius: 27px; font-size: 16px; /* smaller text makes an iPhone zoom in */ }
+.note { margin-top: 10px; padding-inline: 4px; color: var(--ink-muted); font-size: 12px; line-height: 1.45; }
+
+/* Before the first question the window is navy, like the search page and the planet on the homepage. */
+.empty { background: var(--ink); color: var(--paper); --focus-color: var(--green); }
+.empty::before {
+  content: ''; position: absolute; inset-block-start: 40px; inset-inline-end: -90px; width: 380px; aspect-ratio: 1;
+  background: url('/images/enerqa-planet-symbol.svg') center / contain no-repeat; opacity: 0.12; /* as on the homepage */
+}
+.empty .list { display: flex; flex-direction: column; gap: 20px; }
+.empty .list > :first-child { margin-top: auto; } /* close to the question box, where the visitor looks next */
+.empty .foot { position: relative; border-top-color: transparent; }
+.empty .form { border-color: transparent; }
+.empty .note { color: rgb(255 255 255 / 0.8); }
+.suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.suggestions button { padding: 9px 15px; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 18px; text-align: start; line-height: 1.4; transition: background 0.2s; }
+.suggestions button:hover { background: rgb(255 255 255 / 0.12); }
+
+/* A phone, or a very low window: use the whole screen. ChatPanel.tsx has the same condition. */
+@media (max-width: 639px), (max-height: 479px) {
+  .bubble { inset-block-end: 16px; inset-inline-end: 16px; }
+  .bubble .label { display: none; }
+  .panel { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  .expand { display: none; } /* it already is a full page */
+  html:has(.panel[open]) { overflow: hidden; }
+}
+
+/* The last lines of the footer must not end up under the bubble. */
+body:has(.bubble, .panel) footer { padding-bottom: 96px; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .panel[open] { animation: none; }
+  .bubble, .label { transition: none; }
+}
+@media print { .bubble, .panel[open] { display: none; } }

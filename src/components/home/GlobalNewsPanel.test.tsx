@@ -47,6 +47,11 @@ describe('industry headline banner', () => {
     expect(screen.getByRole('heading', { name: 'energy article 2' })).toBeInTheDocument();
   });
 
+  it('marks its buttons, so the chat bubble in the corner does not cover them', () => {
+    const { container } = render(<GlobalNewsPanel industry={industry} slides={[slide]} />);
+    for (const name of ['Previous headline', 'Next headline', 'Pause slideshow']) expect(container.querySelector<HTMLElement>('[data-keep-clear]')).toContainElement(screen.getByRole('button', { name }));
+  });
+
   it('keeps empty industry navigation scoped and disables controls without another story', () => {
     render(<GlobalNewsPanel industry={industry} slides={[{ ...slide, stories: [], item: null }]} />);
     expect(screen.getByRole('link', { name: /Browse Global Intelligence/ })).toHaveAttribute('href', '/knowledge-hub/global-intelligence?industry=energy-utilities&type=news');

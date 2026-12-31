@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
+import { tidyLedger } from '../ai-search/ledger';
 import { refreshScheduledNews } from './index';
 import { isNewsRefreshJob } from './schedule';
 
@@ -13,6 +14,8 @@ export async function handleNewsCron(request: Request, job: string) {
     return Response.json({ error: 'Unauthorized.' }, { status: 401 });
   }
   if (!isNewsRefreshJob(job)) return Response.json({ error: 'Unknown news job.' }, { status: 404 });
+  // Housekeeping for the AI chat. It sits here because this job runs every day; it must never stop the news.
+  await tidyLedger().catch(() => {});
   try {
     // Fixed paths choose the scope; query parameters cannot enable manual bypasses.
     const result = await refreshScheduledNews(undefined, { job });

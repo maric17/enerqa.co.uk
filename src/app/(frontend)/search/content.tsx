@@ -4,11 +4,15 @@ import React, { Suspense } from 'react';
 import Link, { SiteGetForm } from '@/components/ui/SiteLink';
 import type { Metadata } from 'next';
 import { Search } from 'lucide-react';
+import { SUGGESTIONS } from '@/components/chat/suggestions';
 import { Container } from '@/components/ui/Container';
 import { Typography } from '@/components/ui/Typography';
 import { Section } from '@/components/ui/Section';
-import { ExternalSearchResults } from './ExternalSearchResults';
-import { AIResponse } from './AIResponse';
+import { aiSearchEnabled } from '@/lib/api/ai-search/config';
+import { MAX_QUESTION } from '@/lib/api/ai-search/contract';
+import { getPrivacyHref } from '@/lib/policies';
+import { AIChat, SiteResultsPanel } from './AIChat';
+import { ExternalList, ExternalSearchResults, externalMatches } from './ExternalSearchResults';
 import { getSearchIndex } from './loadIndex';
 import {
   SEARCH_COPY,
@@ -17,6 +21,7 @@ import {
   readQuery,
   runSearch,
   type SearchHit,
+  type SearchOutcome,
 } from './searchIndex';
 
 // p. 227: "Noindex search results". The layout appends " | Enerqa".
@@ -25,13 +30,6 @@ export const metadata: Metadata = {
   description: 'Search Enerqa’s domains, industries, publications, data and tools.',
   robots: { index: false, follow: false },
 };
-
-// p. 13 H02 suggested chips.
-const SUGGESTIONS = [
-  'How can a climate project attract finance?',
-  'Explore renewable-energy feasibility',
-  'What does ESG readiness involve?',
-];
 
 // The AI04 empty state, with its last words linked to the domains overview.
 const EMPTY_LINK_TEXT = 'explore our domains';
@@ -74,58 +72,91 @@ function ResultCard({ hit, terms, language }: { hit: SearchHit; terms: string[];
   );
 }
 
-/** AI02 + AI03 for one query. Streams in behind the AI04 loading state. */
+/** Matching pages, grouped as p. 202 lists. */
+function ResultGroups({ groups, terms, language }: Omit<Extract<SearchOutcome, { status: 'ok' }>, 'status' | 'hits'> & { language: SiteLanguage }) {
+  const t = (text: string) => publicCopy(language, copy, text);
+  return groups.map((g) => (
+    <div key={g.group} className="flex flex-col gap-4">
+      <h3 className="text-xl font-bold text-[var(--color-dark)] m-0">{t(g.heading)}</h3>
+      <ul className="list-none p-0 m-0 flex flex-col gap-4">
+        {g.hits.map((hit) => <ResultCard language={language} key={hit.url} hit={hit} terms={terms} />)}
+      </ul>
+    </div>
+  ));
+}
+
+/** AI03 for one query. Streams in behind the AI04 loading state. */
 async function SearchResults({ query, language }: { query: string; language: SiteLanguage }) {
   const t = (text: string) => publicCopy(language, copy, text);
   const outcome = await runSearch(query, getSearchIndex);
-
-  // p. 202: "Do not invent an answer when source retrieval fails" - so no AI
-  // answer either, only the failure state.
   if (outcome.status === 'failed') return <StatusBox>{t(SEARCH_COPY.failure)}</StatusBox>;
 
-  const { groups, terms } = outcome;
-
   return (
-    <>
-      {/* AI02 Answer and Sources */}
-      <section aria-labelledby="answer-heading" className="flex flex-col gap-4">
-        <Typography variant="h2" id="answer-heading" className="text-[var(--color-dark)] m-0">
-          {t("Answer and Sources")}
-        </Typography>
-        <Suspense fallback={<StatusBox>{t(SEARCH_COPY.loading)}</StatusBox>}>
-          <AIResponse query={query} />
-        </Suspense>
-      </section>
+    <section aria-labelledby="results-heading" className="flex flex-col gap-6">
+      <Typography variant="h2" id="results-heading" className="text-[var(--color-dark)] m-0">
+        {t("Relevant Enerqa Content")}
+      </Typography>
 
-      {/* AI03 Relevant Enerqa Content, grouped as p. 202 lists */}
-      <section aria-labelledby="results-heading" className="flex flex-col gap-6">
-        <Typography variant="h2" id="results-heading" className="text-[var(--color-dark)] m-0">
-          {t("Relevant Enerqa Content")}
-        </Typography>
+      {outcome.groups.length === 0 ? (
+        <StatusBox>
+          {t(EMPTY_BEFORE_LINK)}
+          <Link href="/domains-and-industries" className="underline font-semibold">{t(EMPTY_LINK_TEXT)}</Link>.
+        </StatusBox>
+      ) : (
+        <ResultGroups groups={outcome.groups} terms={outcome.terms} language={language} />
+      )}
+    </section>
+  );
+}
 
-        {groups.length === 0 ? (
-          <StatusBox>
-            {t(EMPTY_BEFORE_LINK)}
-            <Link href="/domains-and-industries" className="underline font-semibold">{t(EMPTY_LINK_TEXT)}</Link>.
-          </StatusBox>
-        ) : (
-          groups.map((g) => (
-            <div key={g.group} className="flex flex-col gap-4">
-              <h3 className="text-xl font-bold text-[var(--color-dark)] m-0">{t(g.heading)}</h3>
-              <ul className="list-none p-0 m-0 flex flex-col gap-4">
-                {g.hits.map((hit) => <ResultCard language={language} key={hit.url} hit={hit} terms={terms} />)}
-              </ul>
-            </div>
-          ))
-        )}
-      </section>
-    </>
+/** The same results under the chat. Nothing at all when nothing matches, so a general question shows no empty boxes. */
+export async function ChatSiteResults({ query, language }: { query: string; language: SiteLanguage }) {
+  const [outcome, external] = await Promise.all([runSearch(query, getSearchIndex), externalMatches(query)]);
+  const found = outcome.status === 'ok' && outcome.groups.length > 0;
+  if (!found && !external.items.length) return null;
+  return (
+    <SiteResultsPanel>
+      {found && <ResultGroups groups={outcome.groups} terms={outcome.terms} language={language} />}
+      {external.items.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xl font-bold text-[var(--color-dark)] m-0">{publicCopy(language, copy, 'Global Intelligence')}</h3>
+          <ExternalList items={external.items} language={language} />
+        </div>
+      )}
+    </SiteResultsPanel>
+  );
+}
+
+/** p. 13 H02 example questions, as links. `translated` also asks them in the page's language, which the chat understands. */
+function Suggestions({ language, translated = false }: { language: SiteLanguage; translated?: boolean }) {
+  const t = (text: string) => publicCopy(language, copy, text);
+  return (
+    <div className="flex flex-wrap gap-2 mt-2">
+      {SUGGESTIONS.map((suggestion) => (
+        <Link key={t(suggestion)} href={`/search?q=${encodeURIComponent(translated ? t(suggestion) : suggestion)}`} className="text-xs bg-gray-800 border border-gray-700 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-full transition-colors">
+          {t(suggestion)}
+        </Link>
+      ))}
+    </div>
   );
 }
 
 export async function SearchContent({ language = 'en', searchParams }: { searchParams: Promise<{ q?: string | string[] }> } & { language?: SiteLanguage }) {
   const t = (text: string) => publicCopy(language, copy, text);
-  const q = readQuery((await searchParams).q);
+  // Read on every request, so the switch on the server works without a new build.
+  const chat = aiSearchEnabled();
+  // Keywords are short. A question from the homepage may be as long as the chat allows.
+  const q = readQuery((await searchParams).q, chat ? MAX_QUESTION : undefined);
+
+  if (chat) {
+    return (
+      <div className="bg-[var(--color-paper)] min-h-screen pt-[70px]">
+        <AIChat q={q} heading={t('Ask and Explore')} privacyHref={await getPrivacyHref()} suggestions={<Suggestions language={language} translated />}>
+          {q !== '' && <Suspense key={q} fallback={null}><ChatSiteResults query={q} language={language} /></Suspense>}
+        </AIChat>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[var(--color-paper)] min-h-screen pt-[70px]">
@@ -159,13 +190,7 @@ export async function SearchContent({ language = 'en', searchParams }: { searchP
               </button>
             </SiteGetForm>
 
-            <div className="flex flex-wrap gap-2 mt-2">
-              {SUGGESTIONS.map((suggestion) => (
-                <Link key={t(suggestion)} href={`/search?q=${encodeURIComponent(suggestion)}`} className="text-xs bg-gray-800 border border-gray-700 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-full transition-colors">
-                  {t(suggestion)}
-                </Link>
-              ))}
-            </div>
+            <Suggestions language={language} />
           </div>
         </Container>
       </section>

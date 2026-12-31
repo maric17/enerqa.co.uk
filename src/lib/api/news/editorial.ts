@@ -2,9 +2,10 @@ import OpenAI from 'openai';
 import { screenApiTubeItem } from './apitubeScreening';
 import { providerEnabled } from '../core/registry';
 import { reserveRequest } from '../core/storage';
-import { AI_SEARCH_CONFIG } from '../ai-search/config';
 import { EDITORIAL_REVIEW_VERSION, EDITORIAL_TOPICS, hasEditorialApproval, hasEditorialRejection, isNewsRoundup, type EditorialReview, type EditorialTopic, type NewsItem } from './types';
 
+// Its own setting, so changing the chat's model never changes how news is reviewed.
+const REVIEW_MODEL = 'gpt-5.6-terra';
 const BATCH_SIZE = 10;
 const MAX_ARTICLES = 80;
 export type EditorialStats = { approved: number; rejected: number; pending: number; issue: string | null };
@@ -64,7 +65,7 @@ export async function reviewNewsItems(items: NewsItem[], stats: EditorialStats):
         // Reuse distributed request accounting; never spend a request on every page visit.
         if (await reserveRequest('openai')) { stats.issue = 'editorial_review_budget_reached'; break; }
         const response = await client.responses.create({
-          model: AI_SEARCH_CONFIG.answerModel, store: false, instructions: NEWS_REVIEW_PROMPT,
+          model: REVIEW_MODEL, store: false, instructions: NEWS_REVIEW_PROMPT,
           input: JSON.stringify(batch.map(({ item }, index) => ({ index, title: item.title.slice(0, 500), description: item.summary?.slice(0, 1200) ?? null }))),
           max_output_tokens: 2400,
           text: { format: { type: 'json_schema', name: 'news_editorial_review', strict: true, schema } },

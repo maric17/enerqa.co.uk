@@ -52,7 +52,8 @@ export function GlobalUpdates({ slides, loading = false, diagnostics, language =
     <div className="home-updates-text">
       <div className="home-updates-heading">
         <h2 id="global-updates">{t('Global Updates')}</h2>
-        <Link href={ALL_UPDATES} aria-describedby="global-updates">{t('View all')} <ArrowUpRight aria-hidden="true" /></Link>
+        {/* data-keep-clear, here and below: the chat bubble in the corner stands above these instead of on them. */}
+        <Link href={ALL_UPDATES} aria-describedby="global-updates" data-keep-clear>{t('View all')} <ArrowUpRight aria-hidden="true" /></Link>
       </div>
       {/* The stories share one grid cell, so the block is always as tall as the longest and never jumps. */}
       <div className="home-updates-stories">
@@ -82,7 +83,7 @@ export function GlobalUpdates({ slides, loading = false, diagnostics, language =
       {!loading && entries.map((entry, index) => (seen.includes(index) || index === current || index === upcoming) && <SlideImage
         key={`${entry.key}:${entry.item?.imageUrl ?? ''}`} item={entry.item} active={index === current} first={index === 0} sizes="(min-width: 1024px) 950px, 100vw" />)}
     </Photo>
-    <div ref={tabs} className="home-updates-tabs" role="group" aria-label={t('Choose a domain')}
+    <div ref={tabs} className="home-updates-tabs" role="group" aria-label={t('Choose a domain')} data-keep-clear
       onKeyDown={event => {
         const direction = arrowStep(event);
         if (!direction) return;

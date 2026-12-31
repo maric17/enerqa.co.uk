@@ -48,7 +48,8 @@ export function GlobalNewsPanel({ slides, loading = false, industry, language = 
             <StoryTrack carousel={carousel} slide={group} index={index} />
           </div>)}
         </div>
-        <div className="home-hero-controls">
+        {/* data-keep-clear: the chat bubble in the corner stands above these buttons instead of on them. */}
+        <div className="home-hero-controls" data-keep-clear>
           <Link href={newsHref} className="home-hero-view-all">{t('View All Industry News')} <ArrowUpRight aria-hidden="true" /></Link>
           <span className="home-hero-count" aria-hidden="true">{item ? article + 1 : 0} / {storyCount(slide)}</span>
           <SlideButtons carousel={carousel} language={language} />

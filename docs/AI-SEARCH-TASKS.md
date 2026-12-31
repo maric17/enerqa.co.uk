@@ -1,148 +1,86 @@
-# Enerqa AI Search — Task Board
+# AI chat: task board
 
-Source: `docs/reenerqawebsitedeveloperhandoff/Enerqa_AI_Search_Developer_Handoff.docx` (text copy: `….txt` in the same folder; OpenAI facts verified 14 Sep 2026). "§" numbers are that document's sections.
+**Status (31 Dec 2026): built, tested with a stand-in for OpenAI, switched off.** Real GPT-6 Luna answers still have to be tested.
 
-This is a **separate task** from `docs/HANDOFF-TASKS.md` (owner, 26 Sep 2026). That board's 12.8 covers `/search` keyword search; this one covers the generated answer behind it (`POST /api/ai-search`).
+- How to switch it on or off, what it costs, what to do when it fails: [AI_SEARCH_RUNBOOK.md](AI_SEARCH_RUNBOOK.md)
+- The client's specification, called "the handoff" here: `docs/reenerqawebsitedeveloperhandoff/Enerqa_AI_Search_Developer_Handoff.txt`
 
-| Mark | Meaning |
-|---|---|
-| ✅ | Built and meets the cited section |
-| 🟡 | Partly built — the gap is named on the line |
-| ❌ | Not built, or built against the spec |
-| 🔍 | Needs an owner decision or approved content |
+Older documents that call the AI "deferred", or give a $50 budget, describe the time before the client call of 30 December 2026: HANDOFF-TASKS (12.8), POLICY-FACTS, PART-12-VERIFICATION and AI-SEARCH-REVIEW.
 
----
+## What the client decided on 30 December 2026
 
-## Deferred — 3 Oct 2026 (current user instruction)
+These points win over the handoff.
 
-The user instructed: disregard AI search for now because there is no API key. Keep both the provider switch and `AI_SEARCH_CONFIG.releaseReady` off. No key, AI owner/deputy decision or launch approval is requested for the current release. Keyword search and the verified external-results cache remain available.
+| Topic | The handoff | Now |
+| --- | --- | --- |
+| Enerqa's part | After the answer, if a score is high enough; then a pause of two answers | If the question relates to Enerqa, always first. If not, nothing about Enerqa |
+| Model | `gpt-5.6-terra` | `gpt-6-luna`, the cheapest. One line changes it |
+| Monthly stop | Budget "B"; $50 in the questionnaire | $25, the same as the limit on the OpenAI key |
 
-Q22 previously set a $50/month target. Configuration records its warning/restriction/stop thresholds, but this is not implemented budget enforcement. Q23 requested a first draft; a [29-record catalogue and review notes](questionnaire/AI-SEARCH-REVIEW.md) are prepared from approved website sources, without enabling promotions. Ownership and all remaining engineering/privacy/evaluation gates below are deferred, not completed. Resume only when the user requests it.
+## Added on 31 December 2026: the chat bubble
 
-## Repair update — 2 Oct 2026
+A round button in the corner of every page except the search page: right in English, left in Arabic. It opens the same chat in a window, so visitors can ask without leaving the page they read.
 
-Part 12 maintenance repaired response parsing and the public search UI. **This does not approve AI launch or complete this separate handoff.** The provider remains disabled and a second `AI_SEARCH_CONFIG.releaseReady: false` gate prevents accidental activation while required infrastructure is missing. No paid request was made.
+**It is not in the handoff, so show it to the client before the launch.** Leaving it out is a change of two lines (runbook, section 6).
 
-- Fixed typed Responses output parsing, completed-search checks, refusal/incomplete handling, citation spans and the absence of citations. The client no longer substitutes keyword matches as evidence. Deterministic tests cover these paths and the disabled route.
-- Added non-stored requests, a timeout and no SDK retries, mandatory web search, source inclusion, output/tool caps and a versioned answer model configuration. The installed SDK omits `max_tool_calls` from its create overload; the documented parameter is sent through an explicitly typed extension and still requires a staging compatibility check.
-- Removed the memory fallback, unapproved company retrieval/classifier/promotions and guessed filesystem cost ledger. `enerqa` is always null. Durable cost accounting, atomic budgets, admission/session controls and idempotency must be implemented before `releaseReady` can change.
-- Added exact-text citation rendering, disclosure/privacy guidance, stop/retry/clear-search, feedback, refusal and insufficient-evidence handling. Deferred effect startup avoids React Strict Mode's immediate duplicate submission; it is **not** a substitute for server idempotency. Multi-turn conversation, clarification routing, full moderation/evaluation and operational controls remain pending.
-- Publication drafts and canonical keyword results are handled in the main Part 12 work. External search results now come from the verified Global Intelligence cache independently of generated answers.
+The client repeated on 31 December that visitors may ask anything. The window now says so before the first question, and two of its three example questions are everyday ones. The examples on the homepage and the search page come from the handoff and are unchanged. To change the window's examples: `EXAMPLES` in `src/components/chat/suggestions.ts`, plus their Arabic text in `src/lib/i18n/site.ts`.
 
-The detailed 26 Sep audit below is retained as a historical requirements/gap inventory. Descriptions of broken parsing, absent tests, live promotion code and filesystem ledger code refer to that earlier implementation; the repair update above supersedes those descriptions. All unaddressed Phase 0–5 requirements remain open. See [Part 12 verification](PART-12-VERIFICATION.md).
+## What is built
 
-## Historical audit — 26 Sep 2026
+| Handoff | State |
+| --- | --- |
+| P01 Any question | Done |
+| P02 Citations in the text; says so when the evidence is weak | Done. Read real answers before launch |
+| P03 Nothing invented about Enerqa | Done for the Enerqa block: only published titles, texts and links. Answers about Enerqa itself are written by the model from those pages, so read real ones before launch |
+| P04 A separate decision whether Enerqa is relevant | Done. A small call picks pages from a list, then server code builds the block |
+| P05 Follow-up questions | Done. Up to 6 earlier turns, in the server's memory, gone after 24 hours |
+| P06 Stop, retry, clear, feedback, honest failures | Done |
+| P07 Phone, desktop, keyboard, screen reader | Done. Page checked at 320, 390 and 1366 pixels. Bubble checked at 20 screen sizes in Chrome's engine and at a computer and an iPhone size in Safari's |
+| P08 Record quality, cost and conversions | Cost, outcome and "helpful" are recorded. Clicks on Enerqa's links are not counted |
+| P09 Arabic, right to left | Done. A fluent reader should check the texts |
+| 13 Limits, safety check, privacy | Done. Questions never reach the database |
+| 14 Cost control | Done. Money is set aside before every question, and the month stops at $25 |
+| 15 Dashboards and alerts | Later. For now: two queries and the server log, see the runbook |
+| 16 Evaluation with 250 questions | Later. First 22 review questions: `scripts/ai-search/questions.mjs` |
 
-**Checked by reading the code** against the handoff and the installed SDK (`openai` 7.23.0). No OpenAI call was made. The route has never run locally: there is no ledger file, and `/api/ai-search` doesn't appear in the dev log.
+### Where the build differs from the handoff, and why
 
-**What exists (all uncommitted):** `src/app/api/ai-search/route.ts`, `src/lib/api/ai-search/vectorStore.ts` and `kb-index.json`, a rewritten client-side `src/app/(frontend)/search/AIResponse.tsx`, an `openai` entry in `src/lib/api/core/registry.ts` (switched off on 26 Sep), and `docs/AI_SEARCH_RUNBOOK.md`. **There is no OpenAI API key:** the `OPENAI_API_KEY` line in the local `.env` is empty (checked 26 Sep; the owner confirms none exists). So the route has always stopped at its key check (`route.ts:39-41`, `500`) and has never made a paid call, locally or anywhere else. The cost and data risks below apply only once a key is added.
+- **It searches the web only when the question needs it.** An email draft needs no search, and a search costs about twenty times more than the words. Answers without a search are labelled "general knowledge, not checked against live sources".
+- **Enerqa's facts come from the published pages,** not from a separate approved catalogue. What is published there has already been released to the public. The draft catalogue (`questionnaire/AI-CATALOGUE-DRAFT.json`) is not used.
+- **No live steps while waiting.** The page says "Preparing your answer…" and, after 8 seconds, that a web search takes longer. It does not claim to know which step is running.
+- **No publication dates next to the sources.** OpenAI does not supply them. The page shows the day on which the sources were found.
+- **Our own limits for the safety check.** OpenAI's ready-made yes/no result also refuses normal news questions, such as how many people died in a war.
 
-**Direction is right, the build is not:** the spec's choice (Responses API + `web_search`, `gpt-5.6-terra`) is what the route calls. But Phase 0 hasn't happened, Phase 1 doesn't work, and Phase 2 pieces were built ahead of their gates with invented company content.
+## Before the launch
 
-### Do first
-1. ~~**Switch it off** until Phase 0~~ — **done 26 Sep 2026**: `enabled: false` on `openai` in `registry.ts`. Checked on the dev server: `/api/ai-search` returns 503 before any paid call, `/search` shows the failure text above working keyword results, and `/data-portal/sources` no longer lists OpenAI. The OpenAI code was never committed, so production never ran it.
-2. ~~**Delete the invented company records**~~ — **done 26 Sep 2026**: `kb-index.json` is now `[]`. The file was never committed, so the records never entered git history.
-3. Historical requirement: obtain Phase 0 sign-offs before activation. **Current instruction: defer AI work**; do not request those sign-offs now.
+- [ ] **Client:** add credit to the OpenAI account, at least $5.
+- [ ] **Client:** make a new API key for the live site and delete the one used for testing. Pass it on through a password manager.
+- [ ] **Developer:** ask the 22 review questions with the real model, read the answers, adjust `prompts.ts` if needed.
+- [ ] **Client:** look at the chat bubble and say yes or no to it.
+- [ ] **Client:** read the Arabic answers and the Arabic page texts.
+- [ ] **Client:** approve the privacy and cookie wording: [questionnaire/AI-PRIVACY-DRAFT.md](questionnaire/AI-PRIVACY-DRAFT.md). Publish it just before the switch-on.
+- [ ] **Client:** decide whether the chat may put forward the carbon markets service. The handoff says no without approval. To hide it, add this address to `hiddenPages` in `config.ts`: `/domains/climate-action-carbon-management#carbon-markets-carbon-credit-projects`
+- [ ] **Client and developer:** name who looks at the costs once a week, and who may switch the chat off.
+- [ ] **Developer:** follow section 2 of the runbook.
 
----
+## Later
 
-## Phase 0 — Foundations (§17; "Launch dependencies", p. 1)
+- [ ] A stop per day as well as per month, so that one bad day cannot use up the whole month. More useful now that the bubble invites questions on every page.
+- [ ] A message to somebody when 80% of the budget is used. Today it is only a line in the log.
+- [ ] Learn the real cost of answers that took too long. They count at the highest price now.
+- [ ] Show the text while it is being written.
+- [ ] The evaluation with 250 questions, a load test and dashboards (handoff, sections 15 and 16).
+- [ ] An approval step for Enerqa's texts in the CMS, if the client wants one besides publishing.
+- [ ] Keep the answers to the example questions, so that they are paid once a day and not for every click.
+- [ ] Remove the unused Gemini parts: the package `@google/genai` and the `gemini` entry in `src/lib/api/core/registry.ts`.
 
-Exit gate: "Approved public corpus and a deployable configuration".
+## Found on the way, not part of this work
 
-- [x] ✅ Q22 records **$50/month budget B** and target alerts at 50/80 %, restriction at 90 % and stop at 100 %. Configuration stores the target; enforcement is not completed.
-- [ ] 🟡 Release scope and operational budget enforcement are deferred.
-  - **To do when resumed:** Reconfirm release scope, implement durable reservations/settlement and test all warning/restriction/stop thresholds before activation.
-- [ ] 🔍 Content owner approves the **service catalogue, public claims and canonical service/contact URL registry** (§5). Until then, "Company promotions remain disabled."
-- [ ] 🔍 Engineering confirms account access and runs a **staging smoke test of `gpt-5.6-terra` with `web_search`** (§4: "a candidate, not a quality guarantee")
-- [ ] 🔍 Named owners and deputies: product, content, engineering, QA, operations, privacy (§17 "Ownership")
-- [ ] 🔍 Privacy notice covers OpenAI processing, retention and `store: false` limits (§13 "Data handling"). Depends on HANDOFF-TASKS 12.10: replacement privacy sections are drafted, but active OpenAI processing wording must be reviewed before any future activation.
+- **A clean-up job never runs.** `/api/ingest/providers` is not in the server's schedule (`infra/digitalocean/enerqa-jobs.cron`), so its `pruneRequestHistory()` never runs and the table `provider_requests` only grows.
+- **Every new visitor's first page is requested twice by Chrome,** because Payload asks for a browser setting (`Critical-CH`) on all pages. It is only needed under `/admin`.
+- **Name the current hosting in the Privacy Notice** (wording: privacy draft, part 4).
+- **At 320 pixels the menu button in the header is cut off** on every page.
 
-## Phase 1 — Research MVP (§2–§4, §8, §10, §12–§14)
+## History
 
-Exit gate: "General search works with cards disabled".
-
-- [x] ✅ Uses the Responses API with `web_search` and the spec's launch candidate `gpt-5.6-terra` (§4); the SDK version is fixed by `package-lock.json`
-- [ ] ❌ **The answer never displays.** `route.ts:87-88` reads `research.output?.text` and `.citations`, but `output` is an array of items (`node_modules/openai/resources/responses/responses.d.ts:843`). So the answer is always "No answer generated." and there are no citations. `AIResponse.tsx:61-64` then shows that string as the answer, and fills "Sources" with Enerqa keyword hits.
-  - **To do:** Walk the output items: collect `output_text` segments and their `url_citation` annotations, handle refusals, and check a web search action completed (§10 "Response parsing", §12).
-- [ ] ❌ **Request settings missing** (§4, §10).
-  - **To do:** Add `store: false`, `instructions` (the §11 web answer prompt), `tool_choice: 'required'`, `include: ['web_search_call.action.sources']`, `max_tool_calls: 3`, `max_output_tokens: 2400` and `external_web_access: true`. On the client, set `maxRetries: 0, timeout: 18000`: the SDK defaults are 2 retries and a 10-minute timeout, so the 25 s deadline (§3) isn't enforced.
-- [ ] ❌ **The "gpt-4o fallback" never runs, and must not.** `route.ts:63` tests `'responses' in client`, which is always true with SDK 7, so the branch at `:91-103` is dead. A Terra outage throws into the outer catch and returns 500. If it did run, it would answer from model memory without web search, which §3 forbids ("A failed web branch must not yield a supposedly current answer from memory"). `docs/AI_SEARCH_RUNBOOK.md` §5 describes it as the rollback plan.
-  - **To do:** Remove it. On provider failure show the §2 "Unavailable" state. Keep a known-good model configuration for rollback (§4 "Model release gate").
-- [ ] ❌ **Model IDs are hard-coded** (`route.ts:83, :94, :109`).
-  - **To do:** Move `ANSWER_MODEL` and `CLASSIFIER_MODEL` into a versioned server configuration (§4).
-- [ ] ❌ **Admission and validation** (§3 step 1, §8, §13).
-  - Unknown fields aren't rejected, and `request_id` and `session_id` aren't validated.
-  - The session ID is made by the browser (`'session-' + Date.now()`, `AIResponse.tsx:51`). §8 wants it server-issued and bound to a secure same-site cookie.
-  - The query cap is 300 characters (`route.ts:58`); §8 says 2,000.
-  - There's no moderation screening before the paid call (§13), and no idempotency.
-- [ ] ❌ **Rate limits and budget** (§13, §14).
-  - The counters live in memory, one set per server instance (`route.ts:26-52`). §13 needs atomic distributed counters.
-  - The visitor key is the raw `x-forwarded-for` header (`route.ts:43`), which anyone can change to dodge the per-visitor limit. The previous code used `getClientKey()`.
-  - Quota is used up before the body is validated, so invalid requests spend it.
-  - There's no budget reservation ledger and no monthly budget B.
-  - §13's defaults are 5/min and 30/day per session, 20/min and 100/day per IP, and 1 active request per session.
-- [ ] ❌ **Cost ledger** (§14).
-  - The rate is a flat USD 0.03 per 1,000 tokens (`route.ts:90`). The verified rates are USD 2.00/M input, 12.00/M output and USD 10.00 per 1,000 web-search calls.
-  - It appends to `./logs/ai-search-ledger.jsonl` (`route.ts:12-15`). Vercel's filesystem is read-only there, so it fails silently in production.
-  - `logs/` isn't in `.gitignore`, and each entry stores the session ID.
-- [ ] ❌ **Errors and response contract** (§8).
-  - A missing key returns 500; §8 says 503. The 429 has no `Retry-After`.
-  - Error bodies aren't `{request_id, error: {code, message, retry_after_seconds}}`.
-  - The response (`answer.text`, `company_knowledge`, `call_to_action`, `status: 'success'`) isn't the §8 `SearchResult` (`schema_version: "1.0"`, `status`, `basis`, `answer[]` with citation offsets, `sources[]`, `enerqa`).
-  - There are no status events.
-- [ ] 🟡 **UX states** (§2, P05, P06). Loading, success and failure exist.
-  - **To do:** Add the notice "AI answers can make mistakes. Check the linked sources. Please do not share confidential information." Add stop/cancel, retry, clear conversation, feedback, follow-up questions, and the clarification, weak-evidence, limited and refused states. Replace `linkifyCitations` (`AIResponse.tsx:8-20`): it looks for `[n]` markers, which the Responses API doesn't produce (it returns `url_citation` offsets, §12).
-- [ ] 🟡 **Two calls per search in development.** `AIResponse.tsx:30-79` fetches from an effect. React's development Strict Mode runs effects twice, and the dev server logged two `/api/ai-search` requests per search (26 Sep). A production build calls once, but with AI on, every search during development is billed twice.
-  - **To do:** Start the request from the server (or dedupe by `request_id` on the route, which §8's idempotency asks for anyway).
-- [ ] 🟡 **The old guard was dropped.** The committed `AIResponse` was a server component that checked `aiAnswersEnabled()` and `aiQuota` before any call (`git show HEAD:"src/app/(frontend)/search/AIResponse.tsx"`). The new client component relies on the route alone. That's fine once the route's own admission control meets §13; until then, nothing else stops a call.
-- [ ] 🟡 **Registry entry** (`registry.ts`, `openai`).
-  - Its licence says "Approved for Research MVP", but no approval is recorded anywhere. It has been `enabled: false` since 26 Sep.
-  - `data_portal_sources_config` has 0 rows, so `/data-portal/sources` falls back to `enabledProviders()`. While OpenAI was enabled it was listed there as a data source; switching it on again would bring that back.
-  - **To do:** Record the Phase 0 approval date. Keep OpenAI out of the public Source Directory: it isn't a data provider.
-- [ ] ❌ **No tests.** Nothing covers `route.ts` or `vectorStore.ts`, and `search/page.test.tsx:7` mocks `AIResponse` away.
-  - **To do:** Start with §16's deterministic fixtures: no citations, malformed offsets, 429, provider timeout, duplicate request, cancelled request and exhausted budget.
-
-## Phase 2 — Grounded company layer (§5–§9)
-
-Must stay **disabled** until Phase 0 approves the catalogue and URL registry. It was built anyway, so each piece below is live whenever `openai` is enabled.
-
-- [ ] 🟡 **Invented company content** (`kb-index.json`, P03 "No invented projects, clients, credentials or pricing") — **records deleted on 26 Sep 2026; the file is `[]`**. What they were, for the record:
-  - The file has 5 unapproved records with none of §5's fields (`status`, `approved_by`, `effective_from`, `public_url`…). They include:
-    - "Enerqa is headquartered in London": the unapproved office location removed from `/contact` on 24 Sep.
-    - "carbon offset strategies": §5 says to disable carbon markets unless approved.
-    - "climate modeling, environmental risk assessment".
-  - `AIResponse.tsx:115-127` shows matches verbatim as "Relevant Company Context".
-  - The match is any shared word of 4+ letters (`vectorStore.ts:24-45`). Tested locally on 26 Sep: the spec's own chip "What does ESG readiness involve?" returns the Data Portal record, only because both contain "does". "how does solar energy work" returns two records.
-  - **To do:** Build the §5 approved-record registry and ingestion workflow, and load only records the content owner has approved.
-- [ ] ❌ **Retrieval** is word matching over a JSON file, not vector-store search with attribute filters and backend re-checks of active, public, in-date records (§5 "Ingestion and retrieval", "Grounding gate").
-- [ ] ❌ **Classifier** (§6, §9).
-  - It uses `chat.completions` with `response_format: json_object` on `gpt-4o` (`route.ts:108-115`). §9 specifies Responses `text.format` with `json_schema` and `strict: true`, the §9 schema, and the same validated model.
-  - Scores are three 0–10 numbers with made-up thresholds of 12/18/24 (`route.ts:125-131`). §6 defines four anchored components with bands; §7 defines a deterministic policy with evidence gates.
-  - It runs, and bills, on every query, even though no approved catalogue exists.
-- [ ] ❌ **Calls to action** (§7, §9).
-  - The links (`/contact`, `/domains-and-industries`, `/knowledge-hub`) and copy are hard-coded. "Enerqa provides expertise in this domain." (`route.ts:130`) is invented copy.
-  - The model's free-text service names show as "Suggested: …" (`AIResponse.tsx:143-145`). §9: "The model never supplies a final CTA URL, commercial text or authoritative display mode."
-  - There's no URL registry.
-- [ ] ❌ **Opt-out and cooldown** (§7, §8).
-  - Dismissing one card sets a `sessionStorage` flag, which the browser then sends as `promotion_opt_out` (`AIResponse.tsx:44, :134`). The server trusts it.
-  - §8 needs the opt-out as persistent server session state. §7 needs a two-turn cooldown and at most 2 cards per session.
-  - Dismissing a card isn't the same as "No promotions please".
-
-## Phases 3–5 and operations (§15–§17)
-
-- [ ] ❌ Analytics events (§15: `search_submitted` … `request_cost_settled`)
-- [ ] ❌ Dashboards, alerts, and feature flags that switch search and cards off independently (§15 "Alerts and incident response")
-- [ ] ❌ Evaluation set of at least 250 labelled queries, and the §16 acceptance gates
-- [ ] 🟡 `docs/AI_SEARCH_RUNBOOK.md` — rewritten on 26 Sep 2026 to describe the code as it is: the off switch, the real limits and their caveats, cost and the broken ledger, logs, an incident table, rollback, and data retention (`store` defaults to 30 days). Spec targets are marked **Target**. The old version described a gpt-4o fallback that never runs.
-  - **To do:** Update it again when Phase 1 lands, and name the owners in its section 10.
-- [ ] Arabic UI and RTL (P09) — Phase 2 by the spec's own plan; not started, which is expected
-
----
-
-## Relationship to HANDOFF-TASKS.md
-
-- **`docs/CLIENT_REPLY_PLAN.md` is not reliable for AI Search.** It ticks Phases 0–4 as done, including 250+ labelled queries, a load test, a gradual production traffic ramp and alerts. The 26 Sep review found none of that in the code: the AI code was never committed or deployed, has no tests, and its "approved" company records were invented. At that historical check, no Phase 0 approval was recorded. Q22 now records the $50 target; catalogue/URL approval and operational launch gates remain incomplete and deferred. Use this board instead.
-
-- The main handoff (pp. 13, 224) asked for a free-tier AI provider with no paid fallback. This handoff chooses a paid OpenAI setup with budget controls. For AI search, follow this document. The main board's free-tier 🔍 (12.8) is settled in favour of OpenAI once Phase 0 records the budget.
-- The previous Gemini path (`search/aiAnswer.ts`, `gemini` in `registry.ts`) is no longer called by `AIResponse`; only `toAiSources` and the `AiSource` type are still used. Remove the rest once the OpenAI path passes Phase 1.
+The audit of 26 September and the notes of 2 and 3 October describe code that no longer exists. To read them: `git show 9ef858e:docs/AI-SEARCH-TASKS.md`

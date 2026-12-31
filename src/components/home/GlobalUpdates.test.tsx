@@ -53,6 +53,13 @@ describe('homepage Global Updates', () => {
     expect(container.querySelector('.home-hero-shade')).toBeNull();
   });
 
+  it('marks its tabs and "View all", so the chat bubble in the corner does not cover them', () => {
+    const { container } = render(<GlobalUpdates slides={slides} />);
+    const [link, tabs] = container.querySelectorAll<HTMLElement>('[data-keep-clear]');
+    expect(link).toBe(screen.getByRole('link', { name: 'View all' }));
+    HERO_CATEGORIES.forEach((_, index) => expect(tabs).toContainElement(tab(index)));
+  });
+
   it('shows one story at a time but keeps the others in place, so the block never changes height', () => {
     const { container } = render(<GlobalUpdates slides={slides} />);
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);

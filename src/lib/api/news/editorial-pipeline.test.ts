@@ -7,7 +7,6 @@ vi.mock('./thenewsapi', () => ({ fetchTheNewsApiQuery: mocks.fetch, fetchTheNews
 vi.mock('./storage', () => ({ readNewsStore: mocks.read }));
 vi.mock('../core/storage', () => ({ storeRecords: mocks.store, reserveRequest: async () => null }));
 vi.mock('../core/registry', () => ({ providerEnabled: (id: string) => ['openai', 'thenewsapi'].includes(id) }));
-vi.mock('../ai-search/config', () => ({ AI_SEARCH_CONFIG: { releaseReady: true, answerModel: 'configured-model' } }));
 
 import { fetchLiveNews } from './index';
 import { ok } from '../core/types';

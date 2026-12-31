@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('@/lib/api/news', () => ({ refreshScheduledNews: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
+vi.mock('@/lib/api/ai-search/ledger', () => ({ tidyLedger: vi.fn() }));
+import { tidyLedger } from '@/lib/api/ai-search/ledger';
 import { refreshScheduledNews } from '@/lib/api/news';
 import { revalidateTag } from 'next/cache';
 import { createNewsDiagnostics } from '@/lib/api/news/diagnostics';
 import { GET } from './route';
 
-beforeEach(() => { vi.resetAllMocks(); vi.stubEnv('CRON_SECRET', 'fixture-secret'); });
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(tidyLedger).mockResolvedValue(); vi.stubEnv('CRON_SECRET', 'fixture-secret'); });
 afterEach(() => vi.unstubAllEnvs());
 const request = () => new Request('https://example.org/api/ingest/news', { headers: { authorization: 'Bearer fixture-secret' } });
 
@@ -17,6 +19,14 @@ it('rejects missing configuration and wrong credentials before spending provider
   expect((await GET(new Request('https://example.org/api/ingest/news'))).status).toBe(401);
   expect((await GET(new Request('https://example.org/api/ingest/news', { headers: { authorization: 'Bearer wrong' } }))).status).toBe(401);
   expect(refreshScheduledNews).not.toHaveBeenCalled();
+  expect(tidyLedger).not.toHaveBeenCalled();
+});
+
+it('tidies the AI chat ledger, and still loads the news when that fails', async () => {
+  vi.mocked(tidyLedger).mockRejectedValue(new Error('no database'));
+  vi.mocked(refreshScheduledNews).mockResolvedValue({ skipped: true, storedItems: 0, sourcesFailed: false });
+  expect((await GET(request())).status).toBe(200);
+  expect(tidyLedger).toHaveBeenCalledOnce();
 });
 
 it('invalidates the saved-news search index after an authenticated refresh', async () => {
